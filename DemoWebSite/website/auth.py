@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from .import db
 #şifreleme için kullanılır şifreyi güvenli hale getirmek için
 from flask_login import login_user, login_required, logout_user, current_user
-from database import open_connection
+from .database import open_connection
 
 
 auth = Blueprint('auth', __name__) 
