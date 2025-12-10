@@ -1,0 +1,18 @@
+pip install flask flaskı kurmuş olduk 
+
+pip install flaks-login bunu da indiriyoruz 
+*kullanıcı giriş kontrolü yapar. 
+*oturum yönetimi sağlar vs vs vs 
+
+pip install flask-sqlalchemy
+Flask için geliştirilmiş bir veritabanı yönetim katmanıdır.
+SQL ile PostgreSQL, MySQL, SQLite gibi veritabanlarına bağlanmayı ve veri işlemlerini çok daha kolay hale getirir.
+
+## istenilen özelliklerdeki istekler sağlanmadığında mesela bir sayfa yönlendirmesinde 
+"Method Not Allowed olarak gözükür sayfaya erişim yok gibi altındaki tam hata şu şekildedir
+
+Method Not Allowed
+The method is not allowed for the requested URL
+
+Yöntem İzin Verilmiyor
+İstenen URL için bu yöntem izin verilmiyor.

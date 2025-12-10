@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+.venv/
+venv/
+ENV/
+
+# Environment files
+.env
+*.env
+.env.*
+.flaskenv
+
+# SQLite / DB artifacts (if not needed in VCS)
+*.sqlite3
+*.db
+*.bak
+*.sql
+
+# Flask / Logs
+instance/
+*.log
+
+# Tests / Coverage
+.pytest_cache/
+.coverage
+coverage.xml
+
+# Type checking / tooling caches
+.mypy_cache/
+
+# Build / Packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.swp
