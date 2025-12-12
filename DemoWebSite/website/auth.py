@@ -46,10 +46,12 @@ def sign_up():
         password1= request.form.get('password1')
         password2= request.form.get('password2')
     
-        user = User.query.filter_by(email=email).first()
-        if user:
-            flash("Email zaten kullanılıyor. ", category="error")
-        elif len(email) < 4:
+        # Not: Email kontrolü için SQL Server'dan sorgu yapılması gerekir
+        # Şu an SQLAlchemy User modeli kullanıldığı için SQLite veritabanını kontrol eder
+        # user = User.query.filter_by(email=email).first()
+        # if user:
+        #     flash("Email zaten kullanılıyor. ", category="error")
+        if len(email) < 4:
             flash("email 4 karakterden fazla olmalı ", category="error")
         elif len(first_name) < 2:
             flash("first name 2 karakterden fazla olmalı ", category="error")
@@ -59,18 +61,22 @@ def sign_up():
             flash("password 7 karakterden fazla olmalı ", category="error")
         else:
             # SQL Server veritabanına bağlan (sadece POST isteğinde)
-            conn = open_connection()
-            cursor = conn.cursor()
-            
-            password = generate_password_hash(password1, method= "pbkdf2:sha256")
-            #sha2456 şifreleme metodu kullanarak hashing işlemi yapıldı
-            cursor.execute("INSERT INTO Users (UserName, UserSurname, UserMail, UserNickName, PasswordHash) VALUES (?, ?, ?, ?, ?)", 
-                          (first_name, surname, email, nickname, password))
-            conn.commit()
-            conn.close()
-            
-            flash("Hesap oluşturuldu! ", category="success")
-            #ana sayfaya yönlendirme kodu eklenmeli  kayıttan sonra direkt ana sayfaya gitsin
-            #redirect yönledirme yapar
-            return redirect(url_for("views.home"))
+            try:
+                conn = open_connection()
+                cursor = conn.cursor()
+                
+                password = generate_password_hash(password1, method= "pbkdf2:sha256")
+                #sha256 şifreleme metodu kullanarak hashing işlemi yapıldı
+                cursor.execute("INSERT INTO Users (UserName, UserSurname, UserMail, UserNickName, PasswordHash) VALUES (?, ?, ?, ?, ?)", 
+                              (first_name, surname, email, nickname, password))
+                conn.commit()
+                conn.close()
+                
+                flash("Hesap oluşturuldu! ", category="success")
+                #ana sayfaya yönlendirme kodu eklenmeli  kayıttan sonra direkt ana sayfaya gitsin
+                #redirect yönledirme yapar
+                return redirect(url_for("views.home"))
+            except Exception as e:
+                flash(f"Veritabanı hatası: {str(e)}", category="error")
+                print(f"Database error: {e}")
     return render_template("sign_up.html", user=current_user)
