@@ -6,7 +6,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from .import db
 #şifreleme için kullanılır şifreyi güvenli hale getirmek için
 from flask_login import login_user, login_required, logout_user, current_user
-from .database import open_connection
 
 
 auth = Blueprint('auth', __name__) 
@@ -38,8 +37,6 @@ def logout():
 
 @auth.route('/sign-up', methods=['GET', 'POST'])
 def sign_up():
-    conn = open_connection()
-    cursor = conn.cursor()
     if request.method == 'POST':
         email = request.form.get('email')
         first_name = request.form.get('firstName')
@@ -51,7 +48,7 @@ def sign_up():
         user = User.query.filter_by(email=email).first()
         if user:
             flash("Email zaten kullanılıyor. ", category="error")
-        if len(email) < 4:
+        elif len(email) < 4:
             flash("email 4 karakterden fazla olmalı ", category="error")
         elif len(first_name) < 2:
             flash("first name 2 karakterden fazla olmalı ", category="error")
@@ -60,13 +57,11 @@ def sign_up():
         elif len(password1) < 7:
             flash("password 7 karakterden fazla olmalı ", category="error")
         else:
-            # new_user = User(email=email, first_name=first_name, password=generate_password_hash(password1, method= "pbkdf2:sha256"))
-            password=generate_password_hash(password1, method= "pbkdf2:sha256")
+            new_user = User(email=email, first_name=first_name, password=generate_password_hash(password1, method= "pbkdf2:sha256"))
             #sha2456 şifreleme metodu kullanarak hashing işlemi yapıldı
-            cursor.execute("INSERT INTO Users (UserName, UserSurname, UserMail,UserNickName, PasswordHash) VALUES (?, ?, ?, ?, ?)", (first_name, surname, email, nickname, password))
-            conn.commit()
-            # db.session.add(new_user) #yeni kullanıcıyı veritabanına ekler
-            # db.session.commit() #değişiklikleri kaydeder
+            db.session.add(new_user) #yeni kullanıcıyı veritabanına ekler
+            db.session.commit() #değişiklikleri kaydeder
+            login_user(new_user, remember=True)
             flash("Hesap oluşturuldu! ", category="success")
             #ana sayfaya yönlendirme kodu eklenmeli  kayıttan sonra direkt ana sayfaya gitsin
             #redirect yönledirme yapar
