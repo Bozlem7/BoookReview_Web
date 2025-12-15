@@ -24,7 +24,7 @@ def login():
         try:
             conn = open_connection()
             cursor = conn.cursor()
-            cursor.execute("SELECT UsersID, UserMail, PasswordHash FROM Users WHERE UserMail = ?", (email, password))
+            cursor.execute("SELECT UsersID, UserMail, PasswordHash FROM Users WHERE UserMail = ?", (email,))
             row = cursor.fetchone()
         except Exception as e:
             print("Database bağlanma hatası:", e)
