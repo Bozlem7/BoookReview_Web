@@ -63,13 +63,13 @@ def logout():
 
 @auth.route('/sign-up', methods=['GET', 'POST'])
 def sign_up():
-    
+    conn = None
     if request.method == 'POST':
         try:
             email = request.form.get('email')
             first_name = request.form.get('firstName')
-            surname = request.form.get('Surname')
-            nickname = request.form.get('NickName')
+            surname = request.form.get('surname')
+            nickname = request.form.get('nickname')
             password1= request.form.get('password1')
             password2= request.form.get('password2')
             
