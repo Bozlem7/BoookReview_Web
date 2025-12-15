@@ -2,7 +2,7 @@ import pyodbc
 
 def open_connection():
     # Sunucu adı (örnek: localhost, 127.0.0.1,1433 veya CANMANALIMANI\\SQLEXPRESS)
-    server = "127.0.0.1,1433"         # gerekirse "CANMANALIMANI\\SQLEXPRESS" veya "127.0.0.1,1433" yap
+    server = "CANMANALIMAN"         # gerekirse "CANMANALIMANI\\SQLEXPRESS" veya "127.0.0.1,1433" yap
     # Veritabanı adı
     database = "BookReviewDB"
 
