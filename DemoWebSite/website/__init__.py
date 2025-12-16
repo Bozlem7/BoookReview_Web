@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 db = SQLAlchemy()
 DB_NAME = "database.db"
+ALLOWED_IMAGE_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.gif', '.webp')
 
 ##uygulama başlatma fonksiyonu
 def create_app():
@@ -19,8 +20,9 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
     db.init_app(app)   
 
-    book_image_folder = path.join(app.root_path, 'static', 'book_images')
+    book_image_folder = path.abspath(path.join(app.root_path, 'static', 'book_images'))
     app.config['BOOK_IMAGE_FOLDER'] = book_image_folder
+    app.config['BOOK_IMAGE_FOLDER_REAL'] = path.normcase(path.realpath(book_image_folder))
 
 
 
@@ -85,12 +87,26 @@ def create_app():
     @app.errorhandler(404)
     def serve_book_image_if_missing_route(err):
         requested = request.path.lstrip('/')
-        if requested and requested.lower().endswith(('.jpg', '.jpeg', '.png', '.gif', '.webp')):
-            filename = path.basename(requested)
-            if filename == requested:
-                candidate = path.join(book_image_folder, filename)
-                if path.isfile(candidate):
-                    return send_from_directory(book_image_folder, filename)
+        if requested and requested.lower().endswith(ALLOWED_IMAGE_EXTENSIONS):
+            normalized_requested = path.normpath(requested)
+            if (
+                path.basename(normalized_requested) != normalized_requested
+                or normalized_requested.startswith('..')
+                or normalized_requested.startswith(path.sep)
+            ):
+                return err
+            image_root = app.config.get('BOOK_IMAGE_FOLDER', '')
+            image_root_real = app.config.get('BOOK_IMAGE_FOLDER_REAL', '')
+            if not image_root or not image_root_real:
+                return err
+            candidate = path.abspath(path.join(image_root, normalized_requested))
+            candidate_real = path.normcase(path.realpath(candidate))
+            try:
+                inside_image_root = path.commonpath([image_root_real, candidate_real]) == image_root_real
+            except ValueError:
+                inside_image_root = False
+            if inside_image_root and path.isfile(candidate_real):
+                return send_from_directory(image_root, normalized_requested)
         return err
     return app 
 

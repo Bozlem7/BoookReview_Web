@@ -17,6 +17,6 @@ The method is not allowed for the requested URL
 Yöntem İzin Verilmiyor
 İstenen URL için bu yöntem izin verilmiyor.
 
-Kitap kapak görselleri veritabanında yalnızca dosya adı (ör. kitapadi.jpg) olarak tutuluyorsa,
+Kitap kapak görselleri veritabanında yalnızca dosya adı (örneğin kitapadi.jpg) olarak tutuluyorsa,
 dosyayı `website/static/book_images/` klasörüne ekleyin. Uygulama 404 durumunda bu klasörden
 görselleri otomatik olarak sunar.
