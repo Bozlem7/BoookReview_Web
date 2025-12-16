@@ -1,5 +1,5 @@
 from hashlib import sha256
-from flask import Blueprint, render_template, request, flash, redirect, url_for
+from flask import Blueprint, render_template, request, flash, redirect, url_for,current_app
 #FLASH yanlış yazılan karakter vs olduğunda bilgi gibi yazı yazar
 from .models import User
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -8,6 +8,7 @@ from .import db
 from flask_login import login_user, login_required, logout_user, current_user
 from .database import open_connection
 from types import SimpleNamespace
+from .models import User
 from werkzeug.security import generate_password_hash
 
 
@@ -21,38 +22,76 @@ def login():
     if request.method == 'POST':
         email = request.form.get('email')
         password = request.form.get('password')
+
+        # İsteğe bağlı: formdan gelen baş/son boşlukları temizle (karar size ait)
+        if isinstance(email, str):
+            email = email.strip()
+        if isinstance(password, str):
+            password = password.strip()
+
         try:
             conn = open_connection()
             cursor = conn.cursor()
-            cursor.execute("SELECT UsersID, UserMail, PasswordHash FROM Users WHERE UserMail = ?", (email, password))
+
+            # Tek parametreli execute için (email,) kullanın
+            cursor.execute(
+                "SELECT UsersID, UserMail, PasswordHash FROM Users WHERE UserMail = ?",
+                (email,)
+            )
             row = cursor.fetchone()
+
+            # Kullanıcı yoksa
+            if row is None:
+                flash("E-posta veya parola hatalı.", category="error")
+                return render_template("login.html", user=current_user)
+
+            # Gelen row'u güvenli şekilde aç
+            try:
+                uid, user_email, password_hash = row
+            except Exception:
+                # Eğer unpack başarısızsa index ile al
+                try:
+                    uid = row[0]; user_email = row[1]; password_hash = row[2]
+                except Exception as e:
+                    current_app.logger.exception("DB row unpack hatası")
+                    flash("E-posta veya parola hatalı.", category="error")
+                    return render_template("login.html", user=current_user)
+
+            # Eğer bytes ise decode et
+            if isinstance(password_hash, (bytes, bytearray)):
+                try:
+                    password_hash = password_hash.decode('utf-8', errors='ignore')
+                except Exception:
+                    password_hash = str(password_hash)
+
+            # nchar/char padding varsa trailing boşlukları temizle
+            if isinstance(password_hash, str):
+                password_hash = password_hash.rstrip()
+
+            # Parola doğrulama
+            if check_password_hash(password_hash, password):
+                user = SimpleNamespace(id=str(uid), email=user_email)
+                user.get_id = lambda: str(uid)
+                user.is_authenticated = True
+                user.is_active = True
+                user.is_anonymous = False
+
+                login_user(user, remember=True)
+                flash("Giriş başarılı!", category="success")
+                return redirect(url_for("views.home"))
+            else:
+                flash("E-posta veya parola hatalı.", category="error")
+                return render_template("login.html", user=current_user)
+
         except Exception as e:
-            print("Database bağlanma hatası:", e)
-            row = None
+            current_app.logger.exception("Database veya login hatası")
+            flash("Sunucu hatası, daha sonra tekrar deneyin.", category="error")
         finally:
             try:
                 conn.close()
-            except:
+            except Exception:
                 pass
-        if not row:
-            flash("Email bulunamadı, tekrar deneyin. ", category="error")
-            return render_template("login.html", user=current_user)
-        uid, user_email, password_hash = row[0], row[1], row[2]
 
-        if check_password_hash(password_hash, password):
-            #basit bir kullanıcı nesnesi oluşturuyoruz
-            user = SimpleNamespace(id=str(uid), email=user_email)
-            user.get_id = lambda: str(uid)
-            user.is_authenticated = True
-            user.is_active = True
-            user.is_anonymous = False
-
-            login_user(user, remember=True)
-            flash("Giriş başarılı! ", category="success")
-            return redirect(url_for("views.home"))
-        else:
-            flash("Yanlış parola, tekrar deneyin. ", category="error")
-            return render_template("login.html", user=current_user)
     return render_template("login.html", user=current_user)
 
 @auth.route('/logout')
@@ -68,8 +107,8 @@ def sign_up():
         try:
             email = request.form.get('email')
             first_name = request.form.get('firstName')
-            surname = request.form.get('Surname')
-            nickname = request.form.get('NickName')
+            surname = request.form.get('surname')
+            nickname = request.form.get('nickname')
             password1= request.form.get('password1')
             password2= request.form.get('password2')
             

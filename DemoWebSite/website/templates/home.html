@@ -1,7 +1,132 @@
-{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
-%}
-<h1 align="center">Notes</h1>
-<form method="POST">
-    <h3 align="center">Add a new note</h3>
-</form>
+{% extends "base.html" %}
+{% block title %}Ana Sayfa{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero" aria-label="Ana bölüm">
+    <div class="hero-left">
+        <h1>Okumaya değer kitapları keşfet</h1>
+        <p>Okuyucuların yorumlarını oku, kendi değerlendirmelerini paylaş. Yeni favorini bul!</p>
+
+        <form action="{{ url_for('views.home') }}" method="get" class="d-flex" style="gap:8px; margin-top:12px;">
+            <input name="q" class="form-control" type="search" placeholder="Kitap veya yazar ara..." aria-label="Ara"
+                style="max-width:420px;">
+            <button class="btn" type="submit">Ara</button>
+        </form>
+
+        <div class="hero-cta" style="margin-top:12px;">
+            <a href="{{ url_for('views.home') }}" class="btn large">Tüm Kitaplara Git</a>
+            <a href="#" class="btn ghost">Popüler</a>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <img src="{{ url_for('static', filename='images/hero-books.jpg') }}" alt="Kitaplar" />
+    </div>
+</section>
+
+<!-- POPÜLER KİTAPLAR -->
+<section class="section" aria-label="Popüler kitaplar">
+    <h2 class="section-title">Popüler Kitaplar</h2>
+
+    <div class="cards-grid">
+        {# Backend'de views.home fonksiyonunda 'books' listesi sağlanırsa döngü kullan #}
+        {% for book in books %}
+        <article class="book-card" data-book-id="{{ book.id }}">
+            <a href="{{ url_for('views.book_detail', book_id=book.id) }}" style="text-decoration:none;color:inherit">
+                <img class="book-cover"
+                    src="{{ book.cover_url or url_for('static', filename='images/books/cover-placeholder.png') }}"
+                    alt="{{ book.title }} kapağı">
+                <div class="book-meta">
+                    <h3 class="book-title">{{ book.title }}</h3>
+                    {% if book.author %}
+                    <p class="book-author">{{ book.author }}</p>
+                    {% endif %}
+                    <div class="book-stats">
+                        <span class="rating">★ {{ book.avg_rating|default('—') }}</span>
+                        <button class="like-btn" data-book="{{ book.id }}" aria-pressed="false" title="Beğen">♥</button>
+                    </div>
+                </div>
+            </a>
+        </article>
+        {% else %}
+        <p>Henüz gösterilecek kitap yok.</p>
+        {% endfor %}
+    </div>
+
+    {# Basit pagination (opsiyonel) #}
+    {% if pagination %}
+    <nav aria-label="Sayfalama" style="margin-top:18px;">
+        <ul class="pagination">
+            {% if pagination.has_prev %}
+            <li class="page-item"><a class="page-link"
+                    href="{{ url_for('views.home', page=pagination.prev_num) }}">&laquo; Önceki</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Sayfa {{ pagination.page }} / {{ pagination.pages
+                    }}</span></li>
+            {% if pagination.has_next %}
+            <li class="page-item"><a class="page-link"
+                    href="{{ url_for('views.home', page=pagination.next_num) }}">Sonraki &raquo;</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</section>
+
+<!-- YENİ YORUMLAR -->
+<section class="section" aria-label="Yeni yorumlar">
+    <h2 class="section-title">Yeni Yorumlar</h2>
+
+    <ul class="reviews-list">
+        {% for r in recent_reviews %}
+        <li class="review-item">
+            <div class="avatar">{{ r.user_initial or r.user_name[0] }}</div>
+            <div class="review-body">
+                <strong>{{ r.user_name }}</strong> <span class="muted">— {{ r.when }}</span>
+                <p>{{ r.comment }}</p>
+                <div class="muted" style="font-size:.9rem">Puan: {{ r.rating or '—' }}</div>
+            </div>
+        </li>
+        {% else %}
+        <li class="review-item">
+            <div class="avatar">A</div>
+            <div class="review-body">
+                <strong>Ahmet</strong> <span class="muted">— 2 saat önce</span>
+                <p>Bu kitabı çok beğendim, karakterler canlı ve akıcıydı.</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+<!-- Kısa not: JS için event delegation kullanıyoruz -->
+<script>
+    document.addEventListener('click', async function (e) {
+        const likeBtn = e.target.closest('.like-btn');
+        if (!likeBtn) return;
+
+        const bookId = likeBtn.getAttribute('data-book');
+        if (!bookId) return;
+
+        // Toggle görsel durum
+        const pressed = likeBtn.getAttribute('aria-pressed') === 'true';
+        likeBtn.setAttribute('aria-pressed', String(!pressed));
+
+        // Basit AJAX isteği (backend route implementasyonu gerekir)
+        try {
+            await fetch(`/api/books/${bookId}/like`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ like: !pressed })
+            });
+        } catch (err) {
+            console.error('Like isteği başarısız', err);
+            // Hata durumunda UI'yi geri alabiliriz
+            likeBtn.setAttribute('aria-pressed', String(pressed));
+        }
+    });
+</script>
+
 {% endblock %}
