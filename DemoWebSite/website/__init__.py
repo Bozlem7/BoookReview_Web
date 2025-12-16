@@ -1,6 +1,6 @@
 #uygulama yapılandırmasını başlatır python ile çalıştığını vurgular
 #uygulama için gerekli olan tüm ayarlar burada düzenlenir 
-from flask import Flask
+from flask import Flask, request, send_from_directory
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from os import path
@@ -18,6 +18,9 @@ def create_app():
     #oturum açma işlemleri ve onları şifrelemek için kullanılır
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
     db.init_app(app)   
+
+    book_image_folder = path.join(app.root_path, 'static', 'book_images')
+    app.config['BOOK_IMAGE_FOLDER'] = book_image_folder
 
 
 
@@ -78,6 +81,17 @@ def create_app():
                         pass
             except Exception:
                 pass
+
+    @app.errorhandler(404)
+    def serve_book_image_if_missing_route(err):
+        requested = request.path.lstrip('/')
+        if requested and requested.lower().endswith(('.jpg', '.jpeg', '.png', '.gif', '.webp')):
+            filename = path.basename(requested)
+            if filename == requested:
+                candidate = path.join(book_image_folder, filename)
+                if path.isfile(candidate):
+                    return send_from_directory(book_image_folder, filename)
+        return err
     return app 
 
 def create_database(app):
