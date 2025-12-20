@@ -34,10 +34,7 @@ def login():
             cursor = conn.cursor()
 
             # Tek parametreli execute için (email,) kullanın
-            cursor.execute(
-                "SELECT UsersID, UserMail, PasswordHash FROM Users WHERE UserMail = ?",
-                (email,)
-            )
+            cursor.execute("SELECT UsersID, UserMail, PasswordHash FROM vw_UserLogin WHERE UserMail = ?", (email,))
             row = cursor.fetchone()
 
             # Kullanıcı yoksa
@@ -129,8 +126,7 @@ def sign_up():
 
             conn = open_connection()
             cursor = conn.cursor()
-            cursor.execute("SELECT UsersID, UserMail, UserNickName FROM Users WHERE UserMail = ? OR UserNickName = ?",
-            (email, nickname))
+            cursor.execute("SELECT UsersID, UserMail, UserNickName FROM vw_UserExistence WHERE UserMail = ? OR UserNickName = ?", (email, nickname))
 
             existing_user = cursor.fetchone()
             #veritabanında böyle bir kullanıcı var mı kontrolü sağlanır
@@ -147,9 +143,7 @@ def sign_up():
                 
             password = generate_password_hash(password1, method= "pbkdf2:sha256")
             
-            cursor.execute(
-                "INSERT INTO Users (UserMail, UserName, UserSurname, UserNickName, PasswordHash) VALUES (?, ?, ?, ?, ?)",
-                (email, first_name, surname, nickname, password))
+            cursor.execute("EXEC usp_RegisterUser ?, ?, ?, ?, ?", (email, first_name, surname, nickname, password))
             conn.commit()
             flash("Hesap oluşturuldu! Giriş yapabilirsiniz. ", category="success")
             return redirect(url_for("views.home"))

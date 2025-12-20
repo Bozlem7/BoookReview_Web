@@ -26,52 +26,47 @@
     </div>
 </section>
 
-<!-- POPÜLER KİTAPLAR -->
 <section class="section" aria-label="Popüler kitaplar">
     <h2 class="section-title">Popüler Kitaplar</h2>
 
     <div class="cards-grid">
-        {# Backend'de views.home fonksiyonunda 'books' listesi sağlanırsa döngü kullan #}
+        {% if books %}
         {% for book in books %}
-        <article class="book-card" data-book-id="{{ book.id }}">
-            <a href="{{ url_for('views.book_detail', book_id=book.id) }}" style="text-decoration:none;color:inherit">
-                <img class="book-cover"
-                    src="{{ book.cover_url or url_for('static', filename='images/books/cover-placeholder.png') }}"
-                    alt="{{ book.title }} kapağı">
+        <article class="book-card" data-book-id="{{ book[0] }}">
+            <!-- ✅ Kitaba tıklanınca book_details sayfasına git -->
+            <a href="{{ url_for('views.book_details', book_id=book[0]) }}" style="text-decoration:none;color:inherit">
+                {% if book[3] %}
+                <img class="book-cover" src="{{ book[3] }}" alt="{{ book[1] }} kapağı">
+                {% else %}
+                <div class="book-cover"
+                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:250px;">
+                    <i class="fas fa-book" style="font-size:60px;color:#999"></i>
+                </div>
+                {% endif %}
+
                 <div class="book-meta">
-                    <h3 class="book-title">{{ book.title }}</h3>
-                    {% if book.author %}
-                    <p class="book-author">{{ book.author }}</p>
+                    <h3 class="book-title">{{ book[1] }}</h3>
+                    {% if book[2] %}
+                    <p class="book-author">{{ book[2] }}</p>
                     {% endif %}
                     <div class="book-stats">
-                        <span class="rating">★ {{ book.avg_rating|default('—') }}</span>
-                        <button class="like-btn" data-book="{{ book.id }}" aria-pressed="false" title="Beğen">♥</button>
+                        {% if book[4] %}
+                        <span class="rating">★ {{ "%. 1f"|format(book[4]) }}</span>
+                        {% else %}
+                        <span class="rating">★ —</span>
+                        {% endif %}
+                        {% if book[5] %}
+                        <span class="review-count">{{ book[5] }} yorum</span>
+                        {% endif %}
                     </div>
                 </div>
             </a>
         </article>
+        {% endfor %}
         {% else %}
         <p>Henüz gösterilecek kitap yok.</p>
-        {% endfor %}
+        {% endif %}
     </div>
-
-    {# Basit pagination (opsiyonel) #}
-    {% if pagination %}
-    <nav aria-label="Sayfalama" style="margin-top:18px;">
-        <ul class="pagination">
-            {% if pagination.has_prev %}
-            <li class="page-item"><a class="page-link"
-                    href="{{ url_for('views.home', page=pagination.prev_num) }}">&laquo; Önceki</a></li>
-            {% endif %}
-            <li class="page-item disabled"><span class="page-link">Sayfa {{ pagination.page }} / {{ pagination.pages
-                    }}</span></li>
-            {% if pagination.has_next %}
-            <li class="page-item"><a class="page-link"
-                    href="{{ url_for('views.home', page=pagination.next_num) }}">Sonraki &raquo;</a></li>
-            {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
 </section>
 
 <!-- YENİ YORUMLAR -->

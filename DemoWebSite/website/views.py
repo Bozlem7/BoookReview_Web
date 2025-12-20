@@ -1,4 +1,4 @@
-from flask import Blueprint, flash,render_template,request,jsonify, url_for,current_app
+from flask import Blueprint, flash,render_template,request,jsonify, url_for,current_app,redirect
 from flask_login import login_user, login_required, logout_user, current_user
 from .models import Note    
 from . import db
@@ -48,105 +48,63 @@ def _find_actual_filename(basename, folder):
             return f
     return None
 
-@views.route('/', methods=['GET', 'POST'])
+@views.route('/')
+@views.route('/home')
 @login_required
 def home():
-    books = []
     try:
         conn = open_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT BookID, BookName, BookImagePath, AverageScore FROM Book ORDER BY BookID DESC")
-        rows = cursor.fetchall()
-
-        # physical folder of static images/books
-        static_books_dir = os.path.join(current_app.root_path, 'static', 'images', 'books')
-
-        for r in rows:
-            book_id = r[0]
-            book_name = (r[1] or '').strip() if len(r) > 1 else ''
-            raw_img = (r[2] or '').strip() if len(r) > 2 else ''
-            avg = r[3] if len(r) > 3 else None
-
-            # normalize: eğer DB'de tam path veya ters slash varsa basename al
-            # örn: "C:\... \images\books\abc.jpg" veya "images/books/abc.jpg" veya "abc.jpg"
-            basename = os.path.basename(raw_img.replace('\\', '/'))
-
-            actual_fname = _find_actual_filename(basename, static_books_dir)
-            if actual_fname:
-                file_on_disk = os.path.join(static_books_dir, actual_fname)
-                # cache-bust için modification time parametresi ekliyoruz
-                try:
-                    mtime = int(os.path.getmtime(file_on_disk))
-                except Exception:
-                    mtime = None
-                if mtime:
-                    cover_url = url_for('static', filename='images/books/' + actual_fname, v=mtime)
-                else:
-                    cover_url = url_for('static', filename='images/books/' + actual_fname)
-            else:
-                # fallback placeholder
-                cover_url = url_for('static', filename='images/books/cover-placeholder.png')
-
-            books.append({
-                'id': book_id,
-                'title': book_name,
-                'author': '',  # eğer DB'de yazar sütunu varsa burayı doldur (ör. r[?])
-                'cover_url': cover_url,
-                'avg_rating': float(avg) if avg is not None else None
+        
+        # ✅ Tüm kitapları getir
+        cursor. execute("""
+            SELECT BookID, BookName, BookAuthor, BookImage, AverageRating, TotalReviews
+            FROM Books 
+            ORDER BY BookID DESC
+        """)
+        books = cursor.fetchall()
+        
+        # ✅ Son yorumları getir (opsiyonel)
+        cursor.execute("""
+            SELECT TOP 5 
+                r.ReviewText,
+                r.Rating,
+                r.ReviewDate,
+                u.UserNickName,
+                u.UserName
+            FROM Reviews r
+            INNER JOIN Users u ON r.UsersID = u.UsersID
+            ORDER BY r.ReviewDate DESC
+        """)
+        recent_reviews_raw = cursor.fetchall()
+        
+        # Yorumları formatla
+        recent_reviews = []
+        for rv in recent_reviews_raw: 
+            recent_reviews.append({
+                'comment': rv[0],
+                'rating': rv[1],
+                'when': rv[2]. strftime('%d. %m.%Y %H:%M') if rv[2] else '—',
+                'user_name': rv[3] if rv[3] else rv[4],
+                'user_initial': rv[3][0] if rv[3] else (rv[4][0] if rv[4] else 'A')
             })
-
-    except Exception:
-        current_app.logger.exception("Book çekme hatası")
+        
+        return render_template("home.html", user=current_user, books=books, recent_reviews=recent_reviews)
+        
+    except Exception as e:
+        print(f"❌ Home hatası: {e}")
+        import traceback
+        traceback.print_exc()
+        flash("Sayfa yüklenirken hata oluştu.", category="error")
+        return render_template("home.html", user=current_user, books=[], recent_reviews=[])
     finally:
         try:
-            conn.close()
+            if conn:
+                conn.close()
         except:
             pass
 
-    return render_template('home.html', user=current_user, books=books)
 
-@views.route('/book/<int:book_id>')
-def book_detail(book_id):
-    """
-    Kitap detay sayfası: BookID ile kitabı DB'den çeker ve template'e verir.
-    """
-    book = None
-    try:
-        conn = open_connection()
-        cursor = conn.cursor()
-        cursor.execute(
-            "SELECT BookID, BookName, BookImagePath, BackCoverTXT, PublicationYear, ISBN_No, AverageScore "
-            "FROM Book WHERE BookID = ?", (book_id,)
-        )
-        row = cursor.fetchone()
-        if row:
-            imgname = row[2]  # BookImagePath
-            if imgname:
-                image_url = url_for('static', filename='images/books/' + imgname)
-            else:
-                image_url = url_for('static', filename='images/books/cover-placeholder.png')
-
-            book = {
-                'id': row[0],         # BookID
-                'title': row[1],      # BookName
-                'image_url': image_url,
-                'description': row[3],# BackCoverTXT
-                'year': row[4],       # PublicationYear
-                'isbn': row[5],       # ISBN_No
-                'avg_score': float(row[6]) if row[6] is not None else None
-            }
-    except Exception:
-        current_app.logger.exception("Book detail çekme hatası")
-    finally:
-        try:
-            conn.close()
-        except:
-            pass
-
-    if not book:
-        return render_template('404.html'), 404
-
-    return render_template('book_detail.html', book=book)
 
 
 @views.route('/delete-note', methods=['POST'])
@@ -160,4 +118,90 @@ def delete_note():
             db.session.commit()
 
     return jsonify({})
+
+# =============================================
+# BOOK DETAILS PAGE - YENİ FONKSİYON EKLE
+# =============================================
+@views.route('/book/<int:book_id>', methods=['GET', 'POST'])
+@login_required
+def book_details(book_id):
+    if request.method == 'POST':  
+        # Yorum ekleme işlemi
+        review_text = request.form.get('reviewText')
+        rating = request.form.get('rating')
+        
+        if not review_text or len(review_text.strip()) < 10:
+            flash("Yorum en az 10 karakter olmalıdır.", category="error")
+        elif not rating:
+            flash("Lütfen puan seçiniz.", category="error")
+        else:
+            try:
+                conn = open_connection()
+                cursor = conn.cursor()
+                
+                # Kullanıcının ID'sini al
+                user_id = int(current_user.id)
+                
+                # ✅ STORED PROCEDURE ile yorum ekle
+                cursor.execute(
+                    "EXEC usp_AddBookReview ?, ?, ?, ? ",
+                    (book_id, user_id, review_text. strip(), float(rating))
+                )
+                
+                conn.commit()
+                flash("Yorumunuz başarıyla eklendi!", category="success")
+                return redirect(url_for('views.book_details', book_id=book_id))
+                
+            except Exception as e:  
+                print(f"❌ Yorum ekleme hatası: {e}")
+                flash("Yorum eklenirken hata oluştu.", category="error")
+            finally:
+                try:
+                    if conn:
+                        conn.close()
+                except:
+                    pass
+    
+    # GET request - Kitap detaylarını göster
+    try:
+        conn = open_connection()
+        cursor = conn.cursor()
+        
+        # ✅ VIEW'den kitap bilgilerini getir
+        cursor.execute(
+            "SELECT BookID, BookName, BookAuthor, BookSummary, BookImage, BookPublishDate, AverageRating, TotalReviews FROM vw_BookDetails WHERE BookID = ?",
+            (book_id,)
+        )
+        book = cursor.fetchone()
+        
+        if not book:
+            flash("Kitap bulunamadı.", category="error")
+            return redirect(url_for('views.home'))
+        
+        # ✅ VIEW'den yorumları getir
+        cursor.execute(
+            "SELECT ReviewID, ReviewText, Rating, ReviewDate, UserNickName, UserName, UserSurname FROM vw_BookReviews WHERE BookID = ?  ORDER BY ReviewDate DESC",
+            (book_id,)
+        )
+        reviews = cursor.fetchall()
+        
+        return render_template(
+            "book_details.html", 
+            user=current_user, 
+            book=book,
+            reviews=reviews
+        )
+        
+    except Exception as e:
+        print(f"❌ Kitap detay hatası: {e}")
+        import traceback
+        traceback.print_exc()
+        flash("Kitap detayları yüklenirken hata oluştu.", category="error")
+        return redirect(url_for('views. home'))
+    finally:
+        try:
+            if conn:
+                conn.close()
+        except:
+            pass
 

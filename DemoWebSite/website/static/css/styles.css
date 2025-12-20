@@ -323,3 +323,305 @@ body {
         gap: 12px
     }
 }
+
+/* =============================================
+   BOOK CARDS - Hover Efektleri (Güncelleme)
+   ============================================= */
+
+.book-card {
+    background-color: var(--card);
+    overflow: hidden;
+    position: relative;
+    min-height: 260px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    /* ✅ Eklendi */
+    cursor: pointer;
+    /* ✅ Eklendi */
+    border-radius: 10px;
+    /* ✅ Eklendi */
+}
+
+.book-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* =============================================
+   BOOK DETAILS PAGE - Kitap Detay Sayfası
+   ============================================= */
+
+/* Türkçe karakter desteği zaten var (Inter font) */
+
+/* Yorum kartları için hover efekti */
+.review-item {
+    transition: all 0.3s ease;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.review-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Card gölgeleri */
+.card.shadow {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius);
+}
+
+/* Form stilleri - Bootstrap ile uyumlu */
+.form-select,
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #e6e9ef;
+    padding: 10px;
+    font-family: inherit;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(31, 111, 235, 0.15);
+    outline: none;
+}
+
+/* Buton stilleri - mevcut . btn ile uyumlu */
+.btn-success {
+    background: #10b981;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1557c0;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.mt-auto {
+    margin-top: auto;
+}
+
+/* Badge stilleri */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.badge.bg-warning {
+    background: var(--accent);
+    color: #000;
+}
+
+.badge.bg-info {
+    background: #3b82f6;
+    color: white;
+}
+
+/* Card header stilleri */
+.card-header {
+    padding: 12px 16px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-weight: 600;
+}
+
+.card-header.bg-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.card-header.bg-success {
+    background: #10b981;
+    color: white;
+}
+
+.card-header.bg-info {
+    background: #3b82f6;
+    color: white;
+}
+
+.card-body {
+    padding: 16px;
+    background: var(--card);
+}
+
+.card-body p {
+    color: var(--text);
+    line-height: 1.7;
+}
+
+/* Text utilities */
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: var(--muted);
+}
+
+.text-white {
+    color: white;
+}
+
+.text-dark {
+    color: var(--text);
+}
+
+.text-primary {
+    color: var(--primary);
+}
+
+/* Spacing utilities */
+.mb-0 {
+    margin-bottom: 0;
+}
+
+.mb-1 {
+    margin-bottom: 4px;
+}
+
+.mb-3 {
+    margin-bottom: 12px;
+}
+
+.mb-4 {
+    margin-bottom: 16px;
+}
+
+.mt-3 {
+    margin-top: 12px;
+}
+
+.mt-4 {
+    margin-top: 16px;
+}
+
+.pb-3 {
+    padding-bottom: 12px;
+}
+
+.py-5 {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+/* Border utilities */
+.border-bottom {
+    border-bottom: 1px solid #eef2f6;
+}
+
+/* Flexbox utilities */
+.d-flex {
+    display: flex;
+}
+
+.flex-column {
+    flex-direction: column;
+}
+
+.justify-content-between {
+    justify-content: space-between;
+}
+
+.align-items-start {
+    align-items: flex-start;
+}
+
+.align-items-center {
+    align-items: center;
+}
+
+/* Row & Column (Bootstrap benzeri) */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -12px;
+}
+
+.col-md-4 {
+    flex: 0 0 33.333%;
+    max-width: 33.333%;
+    padding: 0 12px;
+}
+
+.col-md-8 {
+    flex: 0 0 66.666%;
+    max-width: 66.666%;
+    padding: 0 12px;
+}
+
+/* Card class (eğer yoksa) */
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+/* Icon utilities */
+.fas,
+.far {
+    margin-right: 6px;
+}
+
+/* Review count style */
+.review-count {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* Responsive düzenlemeler - mevcut medya sorgusuna ekleme */
+@media (max-width: 900px) {
+
+    .col-md-4,
+    .col-md-8 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .book-cover {
+        height: 200px;
+    }
+}
+
+/* =============================================
+   SPINNER ANIMATION (Form gönderimi için)
+   ============================================= */
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.fa-spinner.fa-spin {
+    animation: spin 1s linear infinite;
+}
