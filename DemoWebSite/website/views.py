@@ -57,7 +57,7 @@ def home():
         cursor = conn.cursor()
         
         # ✅ Tüm kitapları getir
-        cursor. execute("""
+        cursor.execute("""
             SELECT BookID, BookName, BookAuthor, BookImage, AverageRating, TotalReviews
             FROM Books 
             ORDER BY BookID DESC
@@ -84,7 +84,7 @@ def home():
             recent_reviews.append({
                 'comment': rv[0],
                 'rating': rv[1],
-                'when': rv[2]. strftime('%d. %m.%Y %H:%M') if rv[2] else '—',
+                'when': rv[2].strftime('%d. %m.%Y %H:%M') if rv[2] else '—',
                 'user_name': rv[3] if rv[3] else rv[4],
                 'user_initial': rv[3][0] if rv[3] else (rv[4][0] if rv[4] else 'A')
             })
@@ -145,7 +145,7 @@ def book_details(book_id):
                 # ✅ STORED PROCEDURE ile yorum ekle
                 cursor.execute(
                     "EXEC usp_AddBookReview ?, ?, ?, ? ",
-                    (book_id, user_id, review_text. strip(), float(rating))
+                    (book_id, user_id, review_text.strip(), float(rating))
                 )
                 
                 conn.commit()
