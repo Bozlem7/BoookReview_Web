@@ -197,11 +197,10 @@ def book_details(book_id):
         import traceback
         traceback.print_exc()
         flash("Kitap detayları yüklenirken hata oluştu.", category="error")
-        return redirect(url_for('views. home'))
+        return redirect(url_for('views.home'))
     finally:
         try:
             if conn:
                 conn.close()
         except:
             pass
-
