@@ -30,7 +30,7 @@
                     <p class="card-text">
                         <strong>Yazar:</strong> {{ book[2] }}<br>
                         {% if book[5] %}
-                        <strong>Yayın Tarihi: </strong> {{ book[5]. strftime('%d.%m. %Y') }}<br>
+                        <strong>Yayın Tarihi: </strong> {{ book[5].strftime('%d.%m.%Y') }}<br>
                         {% endif %}
                         <strong>Ortalama Puan:</strong>
                         <span class="badge bg-warning text-dark">
@@ -117,7 +117,7 @@
                                 </small>
                             </div>
                             <span class="badge bg-warning text-dark" style="font-size: 1rem;">
-                                {{ "%. 1f"|format(review[2]) }} ⭐
+                                {{ "%.1f"|format(review[2]) }} ⭐
                             </span>
                         </div>
                         <p class="mt-3 mb-0" style="white-space: pre-wrap; line-height: 1.7;">{{ review[1] }}</p>
@@ -196,6 +196,11 @@
 <script>
     // Form gönderildiğinde buton devre dışı bırak
     document.querySelector('form').addEventListener('submit', function (e) {
+        // Form geçersizse butonu kilitleme
+        if (!this.reportValidity()) {
+            e.preventDefault();
+            return;
+        }
         const btn = this.querySelector('button[type="submit"]');
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gönderiliyor...';
