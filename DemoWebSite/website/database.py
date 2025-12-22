@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import pyodbc
 
 def open_connection():
@@ -14,12 +15,11 @@ def open_connection():
         "Trusted_Connection=yes;"
         "Encrypt=yes;"
         "TrustServerCertificate=yes;"
-        "charset=UTF8;" 
     )
     conn = pyodbc.connect(conn_string)
     
-    # ✅ Türkçe karakterler için encoding ayarı
-    conn.setdecoding(pyodbc.SQL_CHAR, encoding='utf-8')
-    conn.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-8')
+    # ✅ Türkçe karakterler için encoding ayarı (errors parametresi olmadan)
+    conn.setdecoding(pyodbc.SQL_CHAR, encoding='cp1254')      # CHAR/VARCHAR
+    conn.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-16le')   # NCHAR/NVARCHAR
     conn.setencoding(encoding='utf-8')
     return conn

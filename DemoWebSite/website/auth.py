@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from hashlib import sha256
 from flask import Blueprint, render_template, request, flash, redirect, url_for,current_app
 #FLASH yanlış yazılan karakter vs olduğunda bilgi gibi yazı yazar
@@ -29,6 +30,7 @@ def login():
         if isinstance(password, str):
             password = password.strip()
 
+        conn = None
         try:
             conn = open_connection()
             cursor = conn.cursor()
@@ -84,10 +86,11 @@ def login():
             current_app.logger.exception("Database veya login hatası")
             flash("Sunucu hatası, daha sonra tekrar deneyin.", category="error")
         finally:
-            try:
-                conn.close()
-            except Exception:
-                pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     return render_template("login.html", user=current_user)
 
@@ -101,6 +104,7 @@ def logout():
 def sign_up():
     
     if request.method == 'POST':
+        conn = None
         try:
             email = request.form.get('email')
             first_name = request.form.get('firstName')

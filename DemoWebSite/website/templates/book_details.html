@@ -16,8 +16,8 @@
         <!-- Sol Taraf:  Kitap Görseli -->
         <div class="col-md-4">
             <div class="card shadow">
-                {% if book[4] %}
-                <img src="{{ book[4] }}" class="card-img-top" alt="{{ book[1] }}"
+                {% if book.image_path %}
+                <img src="{{ book.BookImagePath }}" class="card-img-top" alt="{{ book.BookName }}"
                     style="max-height: 500px; object-fit: contain;">
                 {% else %}
                 <div class="text-center p-5 bg-light">
@@ -26,17 +26,22 @@
                 </div>
                 {% endif %}
                 <div class="card-body text-center">
-                    <h5 class="card-title">{{ book[1] }}</h5>
+                    <h5 class="card-title">{{ book.BookName }}</h5>
                     <p class="card-text">
-                        <strong>Yazar:</strong> {{ book[2] }}<br>
-                        {% if book[5] %}
-                        <strong>Yayın Tarihi: </strong> {{ book[5].strftime('%d.%m.%Y') }}<br>
+                        <strong>Yazar:</strong> {{ book.BookAuthor }}<br>
+                        {% if book.PublishDate %}
+                        <strong>Yayın Tarihi: </strong>
+                        {% if book.PublishDate.strftime is defined %}
+                        {{ book.PublishDate.strftime('%d.%m.%Y') }}
+                        {% else %}
+                        {{ book.PublishDate }}
+                        {% endif %}<br>
                         {% endif %}
                         <strong>Ortalama Puan:</strong>
                         <span class="badge bg-warning text-dark">
-                            {{ "%.1f"|format(book[6] if book[6] else 0) }} ⭐
+                            {{ "%.1f"|format(book.AverageScore if book.AverageScore else 0) }} ⭐
                         </span><br>
-                        <strong>Toplam Yorum:</strong> {{ book[7] if book[7] else 0 }}
+                        <strong>Toplam Yorum:</strong> Bilgi bulunmamaktadır
                     </p>
                 </div>
             </div>
@@ -50,89 +55,93 @@
                     <h4 class="mb-0"><i class="fas fa-book-open"></i> Kitap Özeti</h4>
                 </div>
                 <div class="card-body">
-                    {% if book[3] %}
-                    <p style="white-space: pre-wrap; text-align: justify; line-height: 1.8; font-size: 1.05rem;">{{
-                        book[3] }}</p>
-                    {% else %}
                     <p class="text-muted text-center">
                         <i class="fas fa-info-circle"></i> Özet bilgisi bulunmamaktadır.
                     </p>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Yorum Ekleme Formu -->
-            <div class="card mb-4 shadow">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="fas fa-comment-dots"></i> Yorum Yap</h5>
-                </div>
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('views.book_details', book_id=book[0]) }}">
-                        <div class="mb-3">
-                            <label for="rating" class="form-label"><strong>Puanınız:</strong></label>
-                            <select class="form-select" id="rating" name="rating" required>
-                                <option value="">Puan Seçiniz</option>
-                                <option value="1">⭐ 1 - Çok Kötü</option>
-                                <option value="2">⭐⭐ 2 - Kötü</option>
-                                <option value="3">⭐⭐⭐ 3 - Orta</option>
-                                <option value="4">⭐⭐⭐⭐ 4 - İyi</option>
-                                <option value="5">⭐⭐⭐⭐⭐ 5 - Mükemmel</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="reviewText" class="form-label"><strong>Yorumunuz:</strong></label>
-                            <textarea class="form-control" id="reviewText" name="reviewText" rows="5"
-                                placeholder="Kitap hakkındaki düşüncelerinizi paylaşın..." required
-                                minlength="10"></textarea>
-                            <small class="text-muted">En az 10 karakter yazmalısınız</small>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">
-                            <i class="fas fa-paper-plane"></i> Yorum Gönder
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Yorumlar Bölümü -->
-            <div class="card shadow">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0"><i class="fas fa-comments"></i> Kullanıcı Yorumları ({{ reviews|length }})</h5>
-                </div>
-                <div class="card-body">
-                    {% if reviews %}
-                    {% for review in reviews %}
-                    <div class="review-item border-bottom pb-3 mb-3">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h6 class="mb-1">
-                                    <i class="fas fa-user-circle text-primary"></i>
-                                    <strong>{{ review[4] }}</strong>
-                                    {% if review[5] and review[6] %}
-                                    <small class="text-muted">({{ review[5] }} {{ review[6] }})</small>
-                                    {% endif %}
-                                </h6>
-                                <small class="text-muted">
-                                    <i class="far fa-clock"></i>
-                                    {{ review[3].strftime('%d.%m.%Y %H:%M') if review[3] else 'Tarih belirtilmemiş' }}
-                                </small>
-                            </div>
-                            <span class="badge bg-warning text-dark" style="font-size: 1rem;">
-                                {{ "%.1f"|format(review[2]) }} ⭐
-                            </span>
-                        </div>
-                        <p class="mt-3 mb-0" style="white-space: pre-wrap; line-height: 1.7;">{{ review[1] }}</p>
-                    </div>
-                    {% endfor %}
-                    {% else %}
-                    <div class="text-center py-5">
-                        <i class="fas fa-inbox" style="font-size: 60px; color: #ccc;"></i>
-                        <p class="text-muted mt-3">Henüz yorum yapılmamış. İlk yorumu siz yapın!</p>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Yorum Ekleme Formu -->
+    <div class="card mb-4 shadow">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-comment-dots"></i> Yorum Yap</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('views.book_details', book_id=book.BookID) }}">
+                <div class="mb-3">
+                    <label for="rating" class="form-label"><strong>Puanınız:</strong></label>
+                    <select class="form-select" id="rating" name="rating" required>
+                        <option value="">Puan Seçiniz</option>
+                        <option value="1">⭐ 1 - Çok Kötü</option>
+                        <option value="2">⭐⭐ 2 - Kötü</option>
+                        <option value="3">⭐⭐⭐ 3 - Orta</option>
+                        <option value="4">⭐⭐⭐⭐ 4 - İyi</option>
+                        <option value="5">⭐⭐⭐⭐⭐ 5 - Mükemmel</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="reviewText" class="form-label"><strong>Yorumunuz:</strong></label>
+                    <textarea class="form-control" id="reviewText" name="reviewText" rows="5"
+                        placeholder="Kitap hakkındaki düşüncelerinizi paylaşın..." required minlength="10"></textarea>
+                    <small class="text-muted">En az 10 karakter yazmalısınız</small>
+                </div>
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="fas fa-paper-plane"></i> Yorum Gönder
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Yorumlar Bölümü -->
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-comments"></i> Kullanıcı Yorumları ({{ reviews|length }})</h5>
+        </div>
+        <div class="card-body">
+            {% if reviews %}
+            {% for review in reviews %}
+            <div class="review-item border-bottom pb-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">
+                            <i class="fas fa-user-circle text-primary"></i>
+                            <strong>{{ review.UserNickName }}</strong>
+                            {% if review.UserName and review.UserSurname %}
+                            <small class="text-muted">({{ review.UserName }} {{ review.UserSurname }})</small>
+                            {% endif %}
+                        </h6>
+                        <small class="text-muted">
+                            <i class="far fa-clock"></i>
+                            {% if review.ReviewDate %}
+                            {% if review.ReviewDate.strftime is defined %}
+                            {{ review.ReviewDate.strftime('%d.%m.%Y %H:%M') }}
+                            {% else %}
+                            {{ review.ReviewDate }}
+                            {% endif %}
+                            {% else %}
+                            Tarih belirtilmemiş
+                            {% endif %}
+                        </small>
+                    </div>
+                    <span class="badge bg-warning text-dark" style="font-size: 1rem;">
+                        — ⭐
+                    </span>
+                </div>
+                <p class="mt-3 mb-0" style="white-space: pre-wrap; line-height: 1.7;">{{ review.ReviewText }}</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox" style="font-size: 60px; color: #ccc;"></i>
+                <p class="text-muted mt-3">Henüz yorum yapılmamış. İlk yorumu siz yapın!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
 </div>
 
 <style>

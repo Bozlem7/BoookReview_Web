@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from website import create_app
 #bu işlem web siteyi bizim için bir paket haline getirir
 app = create_app()

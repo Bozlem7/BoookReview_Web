@@ -26,37 +26,38 @@
     </div>
 </section>
 
+<!-- POPÜLER KİTAPLAR (şimdilik tüm liste) -->
 <section class="section" aria-label="Popüler kitaplar">
     <h2 class="section-title">Popüler Kitaplar</h2>
 
     <div class="cards-grid">
         {% if books %}
         {% for book in books %}
-        <article class="book-card" data-book-id="{{ book[0] }}">
-            <!-- ✅ Kitaba tıklanınca book_details sayfasına git -->
-            <a href="{{ url_for('views.book_details', book_id=book[0]) }}" style="text-decoration:none;color:inherit">
-                {% if book[3] %}
-                <img class="book-cover" src="{{ book[3] }}" alt="{{ book[1] }} kapağı">
+        <article class="book-card" data-book-id="{{ book.BookID }}">
+            <a href="{{ url_for('views.book_details', book_id=book.BookID) }}"
+                style="text-decoration:none;color:inherit">
+                {% if book.image_path %}
+                <img class="book-cover" src="{{ book.image_path }}" alt="{{ book.BookName }} kapağı">
                 {% else %}
                 <div class="book-cover"
-                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:250px;">
+                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:230px;">
                     <i class="fas fa-book" style="font-size:60px;color:#999"></i>
                 </div>
                 {% endif %}
 
                 <div class="book-meta">
-                    <h3 class="book-title">{{ book[1] }}</h3>
-                    {% if book[2] %}
-                    <p class="book-author">{{ book[2] }}</p>
+                    <h3 class="book-title">{{ book.BookName }}</h3>
+                    {% if book.BookAuthor %}
+                    <p class="book-author">{{ book.BookAuthor }}</p>
                     {% endif %}
                     <div class="book-stats">
-                        {% if book[4] %}
-                        <span class="rating">★ {{ "%.1f"|format(book[4]) }}</span>
+                        {% if book.AverageScore %}
+                        <span class="rating">★ {{ "%.1f"|format(book.AverageScore) }}</span>
                         {% else %}
                         <span class="rating">★ —</span>
                         {% endif %}
-                        {% if book[5] %}
-                        <span class="review-count">{{ book[5] }} yorum</span>
+                        {% if book.CommentCount %}
+                        <span class="review-count">{{ book.CommentCount }} yorum</span>
                         {% endif %}
                     </div>
                 </div>
@@ -69,59 +70,49 @@
     </div>
 </section>
 
-<!-- YENİ YORUMLAR -->
-<section class="section" aria-label="Yeni yorumlar">
-    <h2 class="section-title">Yeni Yorumlar</h2>
+<!-- TÜM KİTAPLAR (aynı listeyi küçük kartlarla gösteriyoruz) -->
+<section class="section" aria-label="Tüm kitaplar">
+    <h2 class="section-title">Tüm Kitaplar</h2>
 
-    <ul class="reviews-list">
-        {% for r in recent_reviews %}
-        <li class="review-item">
-            <div class="avatar">{{ r.user_initial or r.user_name[0] }}</div>
-            <div class="review-body">
-                <strong>{{ r.user_name }}</strong> <span class="muted">— {{ r.when }}</span>
-                <p>{{ r.comment }}</p>
-                <div class="muted" style="font-size:.9rem">Puan: {{ r.rating or '—' }}</div>
-            </div>
-        </li>
-        {% else %}
-        <li class="review-item">
-            <div class="avatar">A</div>
-            <div class="review-body">
-                <strong>Ahmet</strong> <span class="muted">— 2 saat önce</span>
-                <p>Bu kitabı çok beğendim, karakterler canlı ve akıcıydı.</p>
-            </div>
-        </li>
+    <div class="cards-grid all-books-grid">
+        {% if books %}
+        {% for b in books %}
+        <article class="book-card small" data-book-id="{{ b.BookID }}">
+            <a href="{{ url_for('views.book_details', book_id=b.BookID) }}" style="text-decoration:none;color:inherit">
+                {% if b.BookImagePath %}
+                <img class="book-cover" src="{{ b.BookImagePath }}" alt="{{ b.BookName }} kapağı">
+                {% else %}
+                <div class="book-cover"
+                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:180px;">
+                    <i class="fas fa-book" style="font-size:40px;color:#999"></i>
+                </div>
+                {% endif %}
+
+                <div class="book-meta">
+                    <h3 class="book-title" style="font-size:0.95rem; margin-bottom:4px; line-height:1.2;">
+                        {{ b.BookName }}
+                    </h3>
+                    {% if b.BookAuthor %}
+                    <p class="book-author"
+                        style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        {{ b.BookAuthor }}
+                    </p>
+                    {% endif %}
+                    <div class="book-stats" style="font-size:0.85rem; margin-top:4px;">
+                        {% if b.AverageScore %}
+                        <span class="rating">★ {{ "%.1f"|format(b.AverageScore) }}</span>
+                        {% else %}
+                        <span class="rating">★ —</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </article>
         {% endfor %}
-    </ul>
+        {% else %}
+        <p>Henüz kitap eklenmemiş.</p>
+        {% endif %}
+    </div>
 </section>
-
-<!-- Kısa not: JS için event delegation kullanıyoruz -->
-<script>
-    document.addEventListener('click', async function (e) {
-        const likeBtn = e.target.closest('.like-btn');
-        if (!likeBtn) return;
-
-        const bookId = likeBtn.getAttribute('data-book');
-        if (!bookId) return;
-
-        // Toggle görsel durum
-        const pressed = likeBtn.getAttribute('aria-pressed') === 'true';
-        likeBtn.setAttribute('aria-pressed', String(!pressed));
-
-        // Basit AJAX isteği (backend route implementasyonu gerekir)
-        try {
-            await fetch(`/api/books/${bookId}/like`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ like: !pressed })
-            });
-        } catch (err) {
-            console.error('Like isteği başarısız', err);
-            // Hata durumunda UI'yi geri alabiliriz
-            likeBtn.setAttribute('aria-pressed', String(pressed));
-        }
-    });
-</script>
 
 {% endblock %}

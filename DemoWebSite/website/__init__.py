@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 #uygulama yapılandırmasını başlatır python ile çalıştığını vurgular
 #uygulama için gerekli olan tüm ayarlar burada düzenlenir 
 from flask import Flask

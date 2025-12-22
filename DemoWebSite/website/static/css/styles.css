@@ -625,3 +625,32 @@ body {
 .fa-spinner.fa-spin {
     animation: spin 1s linear infinite;
 }
+
+/* =============================================
+   TÜM KİTAPLAR - KÜÇÜK GRID KARTLAR
+   ============================================= */
+
+.all-books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.book-card.small {
+    min-height: 220px;
+}
+
+.book-card.small .book-cover {
+    height: 180px;
+}
+
+.book-card.small .book-title {
+    font-size: 0.95rem;
+}
+
+.book-card.small .book-author {
+    font-size: 0.85rem;
+}
+
+.book-card.small .book-stats {
+    margin-top: 4px;
+    font-size: 0.85rem;
+}
