@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import pyodbc
-import socket
+# import socket  # Uncomment if using automatic hostname detection (see line 30-33)
 
 def open_connection():
     """
