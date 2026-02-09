@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Arama Sonuçları{% endblock %}
+
+{% block content %}
+
+<section class="hero" aria-label="Arama sonuçları başlığı">
+    <div class="hero-left">
+        <h1>Arama Sonuçları</h1>
+        <p>"{{ query }}" için kitap ve yazar sonuçları.</p>
+
+        <form action="{{ url_for('views.search') }}" method="get" class="d-flex" style="gap:8px; margin-top:12px;">
+            <input name="q" class="form-control" type="search" placeholder="Kitap veya yazar ara..." aria-label="Ara"
+                value="{{ query }}" style="max-width:420px;">
+            <button class="btn" type="submit">Ara</button>
+        </form>
+    </div>
+
+    <div class="hero-right">
+        <img src="{{ url_for('static', filename='images/BookLogo.jpg') }}" alt="Kitaplar"
+            style="max-width: 260px; border-radius: 12px;" />
+    </div>
+</section>
+
+<section class="section" aria-label="Arama sonuçları listesi">
+    <div class="d-flex"
+        style="justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+        <h2 class="section-title" style="margin:0;">Sonuçlar</h2>
+        <span style="color:#666; font-weight:600;">{{ books|length }} sonuç</span>
+    </div>
+
+    {% if books %}
+    <div class="cards-grid">
+        {% for book in books %}
+        <article class="book-card" data-book-id="{{ book.BookID }}">
+            <a href="{{ url_for('views.book_details', book_id=book.BookID) }}" class="book-card-link"
+                style="text-decoration:none;color:inherit">
+
+                <!-- Book Cover Image -->
+                {% set _img = book.BookImagePath %}
+                {% if _img %}
+                {% if _img.startswith('http') or _img.startswith('/static/') %}
+                <img class="book-cover" src="{{ _img }}" alt="{{ book.BookTitle }} kapağı">
+                {% else %}
+                <img class="book-cover" src="{{ url_for('static', filename='images/books/' ~ _img) }}"
+                    alt="{{ book.BookTitle }} kapağı">
+                {% endif %}
+                {% else %}
+                <div class="book-cover"
+                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:230px;">
+                    <i class="fas fa-book" style="font-size:60px;color:#999"></i>
+                </div>
+                {% endif %}
+
+                <!-- Book Metadata -->
+                <div class="book-meta">
+                    <h3 class="book-title">{{ book.BookTitle }}</h3>
+
+                    <!-- Author Names (First and Last) -->
+                    {% if book.AuthorFullName %}
+                    <p class="book-author">{{ book.AuthorFullName }}</p>
+                    {% else %}
+                    <p class="book-author">Bilinmiyor</p>
+                    {% endif %}
+
+                    <!-- Rating and Comments -->
+                    <div class="book-stats">
+                        {% if book.AverageScore %}
+                        <span class="rating">★ {{ "%.1f"|format(book.AverageScore) }}</span>
+                        {% else %}
+                        <span class="rating">★ —</span>
+                        {% endif %}
+                        {% if book.CommentCount %}
+                        <span class="review-count">{{ book.CommentCount }} yorum</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="margin-top:16px;">
+        <div class="empty-icon">📚</div>
+        <p>Sonuç bulunamadı. Başka bir arama deneyin.</p>
+        <a href="{{ url_for('views.home') }}" class="btn btn-primary">En Beğenilen Kitaplara Dön</a>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

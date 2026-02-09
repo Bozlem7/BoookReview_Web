@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Okuyorum{% endblock %}
+{% block content %}
+<section class="reading-page container">
+    <header class="reading-header">
+        <h1>Okuyorum</h1>
+        <p class="lead">Şu an okumakta olduğunuz kitaplar.</p>
+    </header>
+
+    {% if books %}
+    <div id="readingList" class="reading-list">
+        {% for book in books %}
+        <article class="reading-card" data-book-id="{{ book.BookID }}">
+            <div class="reading-card__media">
+                <a href="{{ url_for('views.book_details', book_id=book.BookID) }}"
+                    style="text-decoration:none;color:inherit;">
+                    {% if book.BookImagePath %}
+                    <img src="{{ book.BookImagePath }}" alt="{{ book.BookName }} kapağı" style="cursor:pointer;">
+                    {% else %}
+                    <div class="cover-placeholder" style="cursor:pointer;">📘</div>
+                    {% endif %}
+                </a>
+            </div>
+
+            <div class="reading-card__body">
+                <div class="reading-card__top">
+                    <a href="{{ url_for('views.book_details', book_id=book.BookID) }}"
+                        style="text-decoration:none;color:inherit;">
+                        <h3 class="book-title" style="cursor:pointer;">{{ book.BookName }}</h3>
+                    </a>
+                    {% if book.BookAuthor %}
+                    <p class="book-author">{{ book.BookAuthor }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="reading-card__meta">
+                    {% if book.PublisherName %}
+                    <span class="meta-chip">{{ book.PublisherName }}</span>
+                    {% endif %}
+                    {% if book.PublishDate %}
+                    <span class="meta-chip">{{ book.PublishDate }}</span>
+                    {% endif %}
+                    {% if book.UserRating %}
+                    <span class="meta-chip">Puan: {{ book.UserRating }}</span>
+                    {% endif %}
+                    {% if book.ReadingStartDate %}
+                    <span class="meta-chip">Başlangıç: {{ book.ReadingStartDate }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="reading-card__status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Durum: {{ book.Status or 'Okuyor' }}</span>
+                </div>
+
+                <div class="reading-card__actions">
+                    <a class="btn btn-primary"
+                        href="{{ url_for('views.complete_book') }}?book_id={{ book.BookID }}">Okudum</a>
+                    <!-- DEBUG: BookID={{ book.BookID }} -->
+                    <form method="POST" action="{{ url_for('views.remove_from_reading', book_id=book.BookID) }}"
+                        style="display:inline;"
+                        onsubmit="return confirm('Bu kitabı okumakta olan listesinden çıkarmak istediğinize emin misiniz?')">
+                        <button type="submit" class="btn btn-danger">
+                            Listeden Çıkar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Şu an okumakta olduğunuz kitap bulunmuyor.</p>
+    </div>
+    {% endif %}
+</section>
+
+<style>
+    .reading-page {
+        padding: 32px 0;
+    }
+
+    .reading-header h1 {
+        margin-bottom: 8px;
+    }
+
+    .reading-header .lead {
+        color: #666;
+        margin-bottom: 24px;
+    }
+
+    .reading-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .reading-card {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .reading-card__media img {
+        width: 120px;
+        height: 170px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .cover-placeholder {
+        width: 120px;
+        height: 170px;
+        border-radius: 8px;
+        background: #f3f3f3;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        color: #888;
+        border: 1px dashed #ddd;
+    }
+
+    .reading-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .reading-card__top h3 {
+        margin: 0;
+    }
+
+    .book-author {
+        margin: 2px 0 0;
+        color: #666;
+    }
+
+    .reading-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .meta-chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f6f6f6;
+        color: #555;
+        font-size: 13px;
+        border: 1px solid #e9e9e9;
+    }
+
+    .reading-card__status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #f4a261;
+        display: inline-block;
+    }
+
+    .reading-card__actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #0056b3;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+    }
+
+    .empty-state {
+        padding: 40px 24px;
+        background: #f9f9f9;
+        border: 2px dashed #ddd;
+        border-radius: 12px;
+        text-align: center;
+        color: #999;
+        font-size: 16px;
+    }
+
+    @media (max-width: 640px) {
+        .reading-card {
+            grid-template-columns: 90px 1fr;
+        }
+
+        .reading-card__media img {
+            width: 90px;
+            height: 130px;
+        }
+
+        .reading-card__actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

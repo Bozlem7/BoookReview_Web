@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Okuduklarım{% endblock %}
+{% block content %}
+<section class="section" aria-label="Okunan kitaplar">
+    <h2 class="section-title">Okuduklarım</h2>
+
+    <!-- Total Read Books Summary -->
+    <div class="read-summary"
+        style="background-color: #f5f5f5; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
+        <p style="font-size: 18px; color: var(--primary); font-weight: bold; margin: 0;">
+            <i class="fa fa-book-reader"></i> Toplam Okunan Kitap: <span style="font-size: 24px;">{{ book_read_count
+                }}</span>
+        </p>
+    </div>
+
+    {% if books and books|length > 0 %}
+    <div class="read-list">
+        {% for b in books %}
+        <div class="read-item">
+            <div class="read-cover">
+                <a href="{{ url_for('views.book_details', book_id=b.BookID) }}"
+                    style="text-decoration:none;color:inherit;">
+                    {% if b.BookImagePath %}
+                    <img src="{{ b.BookImagePath }}" alt="{{ b.BookName }} kapağı" style="cursor:pointer;">
+                    {% else %}
+                    <div class="cover-placeholder" style="cursor:pointer;"><i class="fas fa-book"></i></div>
+                    {% endif %}
+                </a>
+            </div>
+            <div class="read-details">
+                <a href="{{ url_for('views.book_details', book_id=b.BookID) }}"
+                    style="text-decoration:none;color:inherit;">
+                    <h3 class="read-title" style="cursor:pointer;">{{ b.BookName or '—' }}</h3>
+                </a>
+                <p class="read-meta">
+                    {% if b.BookAuthor %}<span><strong>Yazar:</strong> {{ b.BookAuthor }}</span>{% endif %}
+                    {% if b.PublishDate %}<span><strong>Yayın:</strong> {{ b.PublishDate.strftime('%d.%m.%Y') if
+                        b.PublishDate.strftime is defined else b.PublishDate }}</span>{% endif %}
+                    {% if b.PublisherName %}<span><strong>Yayınevi:</strong> {{ b.PublisherName }}</span>{% endif %}
+                    {% if b.ReadingStartDate %}<span><strong>Başlangıç:</strong> {{
+                        b.ReadingStartDate.strftime('%d.%m.%Y') if b.ReadingStartDate.strftime is defined else
+                        b.ReadingStartDate }}</span>{% endif %}
+                    {% if b.ReadingFinishDate %}<span><strong>Bitiş:</strong> {{
+                        b.ReadingFinishDate.strftime('%d.%m.%Y') if b.ReadingFinishDate.strftime is defined else
+                        b.ReadingFinishDate }}</span>{% endif %}
+                    {% if b.DurationDays is not none %}<span><strong>Süre:</strong> {{ b.DurationDays }} gün</span>{%
+                    endif %}
+                    {% if b.UserRating %}<span><strong>Puan:</strong> ★ {{ '%.1f'|format(b.UserRating) if b.UserRating
+                        is number else b.UserRating }}</span>{% endif %}
+                </p>
+                {% if b.ReviewText %}
+                <div class="read-review">
+                    <p class="review-text">{{ b.ReviewText }}</p>
+                    {% if b.ReviewDate %}
+                    <p class="review-date">
+                        <i class="far fa-clock"></i>
+                        {{ b.ReviewDate.strftime('%d.%m.%Y %H:%M') if b.ReviewDate.strftime is defined else b.ReviewDate
+                        }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>Henüz okuduğunuz kitap ekli görünmüyor.</p>
+    {% endif %}
+</section>
+
+<style>
+    .read-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .read-item {
+        display: flex;
+        gap: 16px;
+        padding: 12px;
+        background: var(--card);
+        border-radius: 10px;
+        align-items: flex-start;
+    }
+
+    .read-cover img {
+        width: 110px;
+        height: 160px;
+        object-fit: contain;
+        border-radius: 6px;
+    }
+
+    .cover-placeholder {
+        width: 110px;
+        height: 160px;
+        border-radius: 6px;
+        background: #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+    }
+
+    .read-details {
+        flex: 1;
+    }
+
+    .read-title {
+        margin: 0 0 6px;
+        font-size: 1.1rem;
+    }
+
+    .read-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0 0 8px;
+        color: var(--muted);
+    }
+
+    .read-meta strong {
+        color: var(--text);
+    }
+
+    .read-review {
+        margin-top: 8px;
+    }
+
+    .review-text {
+        white-space: pre-wrap;
+        line-height: 1.6;
+    }
+
+    .review-date {
+        color: var(--muted);
+        margin-top: 4px;
+    }
+</style>
+{% endblock %}

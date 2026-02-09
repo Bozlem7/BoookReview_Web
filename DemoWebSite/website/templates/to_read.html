@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% block title %}Okunacaklar{% endblock %}
+{% block content %}
+
+<section class="to-read-page container">
+    <header class="page-header">
+        <h1>Okunacaklar</h1>
+        <p class="lead">Okumak için kaydettiğiniz kitaplar.</p>
+    </header>
+
+    {% if books %}
+    <div class="books-grid">
+        {% for book in books %}
+        <article class="book-grid-card" data-book-id="{{ book.BookID }}">
+            <a href="{{ url_for('views.book_details', book_id=book.BookID) }}" class="book-card-link">
+                <div class="book-grid-cover">
+                    {% if book.BookImagePath %}
+                    <img src="{{ book.BookImagePath }}" alt="{{ book.BookName }} kapağı">
+                    {% else %}
+                    <div class="cover-placeholder">📚</div>
+                    {% endif %}
+                </div>
+
+                <div class="book-grid-info">
+                    <h3 class="book-grid-title">{{ book.BookName }}</h3>
+
+                    {% if book.BookAuthor %}
+                    <p class="book-grid-author">{{ book.BookAuthor }}</p>
+                    {% endif %}
+
+                    <div class="book-grid-meta">
+                        {% if book.AverageScore %}
+                        <span class="rating-badge">★ {{ "%.1f"|format(book.AverageScore) }}</span>
+                        {% else %}
+                        <span class="rating-badge">★ —</span>
+                        {% endif %}
+
+                        {% if book.PublicationYear %}
+                        <span class="year-badge">{{ book.PublicationYear }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+
+            <!-- Remove button -->
+            <button class="remove-btn" data-book-id="{{ book.BookID }}" title="Okunacaklardan Kaldır">
+                <i class="fa fa-times"></i> Kaldır
+            </button>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📖</div>
+        <p>Henüz okunacak kitap eklenmemiş.</p>
+        <a href="{{ url_for('views.home') }}" class="btn btn-primary">Kitap Keşfet</a>
+    </div>
+    {% endif %}
+</section>
+
+<style>
+    .to-read-page {
+        padding: 32px 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+        color: #2c3e50;
+    }
+
+    .page-header .lead {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    /* Grid Layout - 4 columns */
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .book-grid-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .book-grid-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .book-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .book-grid-cover {
+        width: 100%;
+        height: 280px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .book-grid-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .cover-placeholder {
+        font-size: 48px;
+        color: #ccc;
+    }
+
+    .book-grid-info {
+        padding: 16px;
+    }
+
+    .book-grid-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        color: #2c3e50;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .book-grid-author {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 0 0 12px 0;
+    }
+
+    .book-grid-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .rating-badge,
+    .year-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .rating-badge {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .year-badge {
+        background: #e7f3ff;
+        color: #004085;
+    }
+
+    /* Remove button */
+    .remove-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        padding: 8px 12px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 10;
+    }
+
+    .remove-btn:hover {
+        background: #c82333;
+        transform: scale(1.05);
+    }
+
+    .remove-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .remove-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #f9f9f9;
+        border: 2px dashed #ddd;
+        border-radius: 16px;
+    }
+
+    .empty-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+    }
+
+    .empty-state p {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 24px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background: #1d5bbf;
+    }
+
+    /* Responsive: 3 columns on tablets */
+    @media (max-width: 1200px) {
+        .books-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+    }
+
+    /* Responsive: 2 columns on small tablets */
+    @media (max-width: 768px) {
+        .books-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .book-grid-cover {
+            height: 220px;
+        }
+    }
+
+    /* Responsive: 1 column on mobile */
+    @media (max-width: 480px) {
+        .books-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .book-grid-cover {
+            height: 300px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handle remove button clicks
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const bookId = this.dataset.bookId;
+                const card = this.closest('.book-grid-card');
+
+                if (!confirm('Bu kitabı okunacaklar listesinden kaldırmak istediğinize emin misiniz?')) {
+                    return;
+                }
+
+                // Disable button during request
+                this.disabled = true;
+                this.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Kaldırılıyor...';
+
+                try {
+                    const res = await fetch(`/my-books/to-read/${bookId}/remove`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        // Remove card with animation
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.9)';
+                        card.style.transition = 'all 0.3s ease';
+
+                        setTimeout(() => {
+                            card.remove();
+
+                            // Check if grid is empty
+                            const grid = document.querySelector('.books-grid');
+                            if (grid && grid.children.length === 0) {
+                                grid.insertAdjacentHTML('afterend', `
+                                <div class="empty-state">
+                                    <div class="empty-icon">📖</div>
+                                    <p>Henüz okunacak kitap eklenmemiş.</p>
+                                    <a href="/home" class="btn btn-primary">Kitap Keşfet</a>
+                                </div>
+                            `);
+                                grid.remove();
+                            }
+                        }, 300);
+
+                        showNotification(data.message || 'Kitap kaldırıldı!', 'success');
+                    } else {
+                        showNotification(data.message || 'Kaldırma işlemi başarısız.', 'error');
+                        this.disabled = false;
+                        this.innerHTML = '<i class="fa fa-times"></i> Kaldır';
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showNotification('Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fa fa-times"></i> Kaldır';
+                }
+            });
+        });
+    });
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+        const existing = document.querySelector('.toast-notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = `toast-notification ${type}`;
+        notification.innerHTML = `
+        <i class="fa fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+
+        notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};
+        color: white;
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 10000;
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: all 0.3s ease;
+    `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.opacity = '1';
+            notification.style.transform = 'translateY(0)';
+        }, 10);
+
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-20px)';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
+
+{% endblock %}

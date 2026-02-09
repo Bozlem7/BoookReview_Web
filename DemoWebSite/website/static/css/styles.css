@@ -1,10 +1,10 @@
 :root {
-    --bg: #F7F7FA;
-    --card: #FFFFFF;
-    --muted: #7B8794;
-    --text: #111827;
-    --primary: #1F6FEB;
-    --accent: #F9A826;
+    --bg: #f0eae5;
+    --card: #e8f0e5;
+    --muted: #947b7b;
+    --text: #282727;
+    --primary: #8d6548;
+    --accent: #819885;
     --radius: 10px;
     --container: 1100px;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
@@ -26,6 +26,156 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.45;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Animated Vertical Lines Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@keyframes shimmer {
+
+    0%,
+    100% {
+        opacity: 0.20;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.animated-bg .vline {
+    animation: shimmer 4s ease-in-out infinite;
+}
+
+.animated-bg .vline:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.animated-bg .vline:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+.animated-bg .vline:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+.animated-bg .vline:nth-child(4) {
+    animation-delay: 0.9s;
+}
+
+.animated-bg .vline:nth-child(5) {
+    animation-delay: 1.2s;
+}
+
+.animated-bg .vline:nth-child(6) {
+    animation-delay: 1.5s;
+}
+
+.animated-bg .vline:nth-child(7) {
+    animation-delay: 1.8s;
+}
+
+.animated-bg .vline:nth-child(8) {
+    animation-delay: 2.1s;
+}
+
+.animated-bg .vline:nth-child(9) {
+    animation-delay: 2.4s;
+}
+
+.animated-bg .vline:nth-child(10) {
+    animation-delay: 2.7s;
+}
+
+.animated-bg .vline:nth-child(11) {
+    animation-delay: 3s;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    will-change: opacity;
+}
+
+/* Vertical line gentle shimmer animation */
+@keyframes shimmer {
+
+    0%,
+    100% {
+        opacity: 0.28;
+    }
+
+    50% {
+        opacity: 0.38;
+    }
+}
+
+@keyframes shimmerAlt {
+
+    0%,
+    100% {
+        opacity: 0.26;
+    }
+
+    50% {
+        opacity: 0.36;
+    }
+}
+
+.animated-bg .vline {
+    animation: shimmer 4s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.animated-bg .vline:nth-child(1) {
+    animation: shimmer 4s ease-in-out infinite;
+    animation-delay: 0s;
+}
+
+.animated-bg .vline:nth-child(2) {
+    animation: shimmerAlt 4.5s ease-in-out infinite;
+    animation-delay: 0.4s;
+}
+
+.animated-bg .vline:nth-child(3) {
+    animation: shimmer 4.2s ease-in-out infinite;
+    animation-delay: 0.8s;
+}
+
+.animated-bg .vline:nth-child(4) {
+    animation: shimmerAlt 4.8s ease-in-out infinite;
+    animation-delay: 1.2s;
+}
+
+.animated-bg .vline:nth-child(5) {
+    animation: shimmer 4s ease-in-out infinite;
+    animation-delay: 1.6s;
+}
+
+.animated-bg .vline:nth-child(6) {
+    animation: shimmerAlt 4.5s ease-in-out infinite;
+    animation-delay: 2s;
+}
+
+.animated-bg .vline:nth-child(7) {
+    animation: shimmer 4.2s ease-in-out infinite;
+    animation-delay: 2.4s;
 }
 
 /* Container */
@@ -72,13 +222,60 @@ body {
     color: var(--muted)
 }
 
-.hero-cta .btn {
-    margin-right: 8px
+/* Left fixed rail on home page */
+.left-rail {
+    position: fixed;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    z-index: 1000;
+}
+
+.left-rail-btn {
+    display: inline-block;
+    padding: 18px 14px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.10);
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    line-height: 1.2;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 160px;
+    width: 100%;
+}
+
+.left-rail-btn:hover {
+    background-color: var(--primary);
+    color: #ffffff;
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 900px) {
+    .left-rail {
+        display: none;
+    }
 }
 
 /* Cards grid */
 .section {
-    margin: 28px 0
+    margin: 28px 0;
+    padding-bottom: 100px;
 }
 
 .section-title {
@@ -112,7 +309,7 @@ body {
 .book-cover {
     width: 100%;
     height: 230px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 6px
 }
 
@@ -288,6 +485,17 @@ body {
     border-radius: 12px
 }
 
+.btn.large.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn.large:not(.active) {
+    background: var(--muted);
+    color: white;
+}
+
 /* Footer */
 .site-footer {
     padding: 18px 0;
@@ -305,8 +513,10 @@ body {
 /* Responsive */
 @media (max-width:900px) {
     .hero {
-        flex-direction: column
+        flex-direction: column;
     }
+
+    /* Complete book form */
 
     .book-detail .detail-grid {
         grid-template-columns: 1fr;
@@ -315,6 +525,111 @@ body {
 
     .cards-grid {
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr))
+    }
+
+    /* Complete book form (top-level overrides) */
+    .complete-book-container {
+        max-width: 780px;
+        margin: 22px auto;
+        padding: 18px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .complete-book-container .form-group {
+        margin-bottom: 12px;
+    }
+
+    .complete-book-container label {
+        font-weight: 800;
+        display: block;
+        margin-bottom: 6px;
+        color: #222;
+        font-size: 1rem;
+    }
+
+    .complete-book-container .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d0c7c0;
+        background: #fff;
+        font-size: 1rem;
+        color: #222;
+    }
+
+    .complete-book-container .form-control:focus {
+        outline: none;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        border-color: var(--accent);
+    }
+
+    /* Book list styles */
+    .book-list-container {
+        max-height: 360px;
+        overflow: auto;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+
+    .book-list {
+        list-style: none;
+        padding: 6px;
+        margin: 0;
+    }
+
+    .book-item {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f3f3f3;
+        cursor: pointer;
+    }
+
+    .book-item:hover {
+        background: #fbfbfb;
+    }
+
+    .book-item-title {
+        font-weight: 700;
+        color: #222;
+    }
+
+    .book-item-author {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-top: 4px;
+    }
+
+    .book-item.selected {
+        background: #222;
+        color: #fff;
+    }
+
+    .book-item.selected .book-item-author {
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    .selected-preview {
+        padding: 10px 12px;
+        background: #fff7f4;
+        border-radius: 8px;
+        border: 1px solid #f0e6e2;
+    }
+
+    /* Show list button */
+    .btn-outline {
+        background: transparent;
+        border: 1px solid #dcd7d3;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent);
     }
 
     .header-inner {
@@ -472,6 +787,26 @@ body {
 .card-body p {
     color: var(--text);
     line-height: 1.7;
+}
+
+/* Form label stilleri */
+.form-label {
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.form-control::placeholder {
+    color: #999;
+}
+
+.form-control {
+    color: var(--text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: var(--text);
 }
 
 /* Text utilities */
@@ -653,4 +988,408 @@ body {
 .book-card.small .book-stats {
     margin-top: 4px;
     font-size: 0.85rem;
+}
+
+/* =============================================
+     MY LIBRARY PAGE - Animated Background & Tabs
+     ============================================= */
+
+.animated-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: url('/static/images/hero-books.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    animation: bg-pan 18s linear infinite;
+}
+
+.animated-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.9));
+}
+
+@keyframes bg-pan {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.library-page {
+    position: relative;
+    padding-top: 24px;
+}
+
+.ribbon-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0 20px;
+}
+
+.ribbon-tab {
+    display: inline-block;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 24px;
+    text-decoration: none;
+    font-weight: 600;
+    box-shadow: 0 6px 12px rgba(129, 152, 133, 0.18);
+}
+
+.ribbon-tab:hover {
+    background: var(--accent);
+    /* dark green hover (use theme accent) */
+}
+
+/* Ensure links never show browser default blue/underline */
+.ribbon-tab,
+.ribbon-tab:visited,
+.ribbon-tab:active,
+.ribbon-tab:focus {
+    color: #fff;
+    text-decoration: none;
+    outline: none;
+}
+
+.library-section {
+    margin: 22px 0;
+    padding-bottom: 120px;
+}
+
+/* Bottom Navigation Styling */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--bg);
+    border-top: 1px solid #e5e5e5;
+    padding: 16px 0;
+    z-index: 100;
+}
+
+.bottom-nav-container {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.bottom-nav-btn {
+    display: inline-block;
+    padding: 12px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.bottom-nav-btn.active {
+    background-color: #8d6548;
+    color: #ffffff;
+}
+
+.bottom-nav-btn.active:hover {
+    background-color: #75543a;
+    color: #ffffff;
+}
+
+.bottom-nav-btn.inactive {
+    background-color: #819885;
+    color: #ffffff;
+}
+
+.bottom-nav-btn.inactive:hover {
+    background-color: #6a8070;
+    color: #ffffff;
+}
+
+/* Active Navigation Link Styling (old) */
+.navbar-nav .nav-link.active {
+    color: #003d99 !important;
+    background-color: rgba(0, 61, 153, 0.1);
+    font-weight: 600;
+    border-radius: 4px;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+}
+
+.navbar-nav .nav-link.active:hover {
+    background-color: rgba(0, 61, 153, 0.15);
+}
+
+/* =============================================
+   ADD TO READ BUTTON & INTERACTIONS
+   ============================================= */
+
+/* Book card positioning */
+.book-card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Add to Read button on card */
+.add-to-read-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.add-to-read-btn i {
+    font-size: 0.9rem;
+    transition: transform 0.3s ease;
+}
+
+/* Show button on card hover */
+.book-card:hover .add-to-read-btn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Button hover effect */
+.add-to-read-btn:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(141, 101, 72, 0.3);
+}
+
+.add-to-read-btn:hover i {
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* Button active/loading state */
+.add-to-read-btn:active {
+    transform: translateY(0);
+}
+
+.add-to-read-btn.loading {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.add-to-read-btn.added {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.add-to-read-btn.added i {
+    transform: scale(1.2);
+}
+
+/* Detail page add-to-read button hover (match card behavior) */
+.add-to-read-btn-detail {
+    transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.add-to-read-btn-detail:hover {
+    background: var(--primary) !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Mobile Action Panel */
+.mobile-action-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: none;
+}
+
+.mobile-action-panel.show {
+    opacity: 1;
+}
+
+.mobile-panel-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.mobile-action-panel.show .mobile-panel-content {
+    transform: translateY(0);
+}
+
+.mobile-panel-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+}
+
+.mobile-panel-btn:active {
+    transform: scale(0.98);
+    background: var(--accent);
+}
+
+.mobile-panel-btn i {
+    font-size: 1.1rem;
+}
+
+.mobile-panel-close {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mobile-panel-close:active {
+    background: #f5f5f5;
+}
+
+/* Toast Notification */
+.toast-notification {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 2000;
+    opacity: 0;
+    transform: translateX(400px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 320px;
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-notification i {
+    font-size: 1.2rem;
+}
+
+.toast-notification.success {
+    border-left: 4px solid #10b981;
+    color: #047857;
+}
+
+.toast-notification.success i {
+    color: #10b981;
+}
+
+.toast-notification.error {
+    border-left: 4px solid #ef4444;
+    color: #b91c1c;
+}
+
+.toast-notification.error i {
+    color: #ef4444;
+}
+
+.toast-notification.info {
+    border-left: 4px solid var(--accent);
+    color: var(--text);
+}
+
+.toast-notification.info i {
+    color: var(--accent);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+
+    /* Always show button on mobile */
+    .add-to-read-btn {
+        opacity: 1;
+        transform: translateY(0);
+        font-size: 0.75rem;
+        padding: 6px 10px;
+    }
+
+    /* Show mobile panel on mobile devices */
+    .mobile-action-panel {
+        display: block;
+    }
+
+    .toast-notification {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .add-to-read-btn span {
+        display: none;
+    }
+
+    .add-to-read-btn {
+        padding: 8px;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        justify-content: center;
+    }
 }

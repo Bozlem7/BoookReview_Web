@@ -16,9 +16,15 @@
         <!-- Sol Taraf:  Kitap Görseli -->
         <div class="col-md-4">
             <div class="card shadow">
-                {% if book.image_path %}
-                <img src="{{ book.BookImagePath }}" class="card-img-top" alt="{{ book.BookName }}"
+                {% if book.BookImagePath %}
+                {% set _imgd = book.BookImagePath %}
+                {% if _imgd.startswith('http') or _imgd.startswith('/static/') %}
+                <img src="{{ _imgd }}" class="card-img-top" alt="{{ book.BookName }}"
                     style="max-height: 500px; object-fit: contain;">
+                {% else %}
+                <img src="{{ url_for('static', filename='images/books/' ~ _imgd) }}" class="card-img-top"
+                    alt="{{ book.BookName }}" style="max-height: 500px; object-fit: contain;">
+                {% endif %}
                 {% else %}
                 <div class="text-center p-5 bg-light">
                     <i class="fas fa-book" style="font-size: 100px; color: #ccc;"></i>
@@ -41,8 +47,15 @@
                         <span class="badge bg-warning text-dark">
                             {{ "%.1f"|format(book.AverageScore if book.AverageScore else 0) }} ⭐
                         </span><br>
-                        <strong>Toplam Yorum:</strong> Bilgi bulunmamaktadır
+                        <strong>Toplam Yorum:</strong>
+                        {% if book.CommentCount %}{{ book.CommentCount }}{% else %}0{% endif %}
                     </p>
+
+                    <!-- Okunacaklar Listesine Ekle Butonu -->
+                    <button class="btn w-100 add-to-read-btn-detail" data-book-id="{{ book.BookID }}"
+                        style="background-color: var(--accent); color: white; border: none; font-weight: 600;">
+                        <i class="fa fa-plus"></i> Okunacaklara Ekle
+                    </button>
                 </div>
             </div>
         </div>
@@ -51,13 +64,17 @@
         <div class="col-md-8">
             <!-- Kitap Özeti -->
             <div class="card mb-4 shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fas fa-book-open"></i> Kitap Özeti</h4>
+                <div class="card-header" style="background-color: var(--primary); color: white;">
+                    <h4 class="mb-0"><i class="fas fa-book-open"></i> Kitap Açıklaması</h4>
                 </div>
                 <div class="card-body">
+                    {% if book.BookSummary %}
+                    <p style="white-space: pre-wrap; line-height: 1.7;">{{ book.BookSummary }}</p>
+                    {% else %}
                     <p class="text-muted text-center">
                         <i class="fas fa-info-circle"></i> Özet bilgisi bulunmamaktadır.
                     </p>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -65,7 +82,7 @@
 
     <!-- Yorum Ekleme Formu -->
     <div class="card mb-4 shadow">
-        <div class="card-header bg-success text-white">
+        <div class="card-header" style="background-color: var(--accent); color: white;">
             <h5 class="mb-0"><i class="fas fa-comment-dots"></i> Yorum Yap</h5>
         </div>
         <div class="card-body">
@@ -78,16 +95,22 @@
                         <option value="2">⭐⭐ 2 - Kötü</option>
                         <option value="3">⭐⭐⭐ 3 - Orta</option>
                         <option value="4">⭐⭐⭐⭐ 4 - İyi</option>
-                        <option value="5">⭐⭐⭐⭐⭐ 5 - Mükemmel</option>
+                        <option value="5">⭐⭐⭐⭐⭐ 5 - Çok İyi</option>
+                        <option value="6">⭐⭐⭐⭐⭐⭐ 6 - Güzel</option>
+                        <option value="7">⭐⭐⭐⭐⭐⭐⭐ 7 - Çok Güzel</option>
+                        <option value="8">⭐⭐⭐⭐⭐⭐⭐⭐ 8 - Harika</option>
+                        <option value="9">⭐⭐⭐⭐⭐⭐⭐⭐⭐ 9 - Muhteşem</option>
+                        <option value="10">⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐ 10 - Mükemmel</option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label for="reviewText" class="form-label"><strong>Yorumunuz:</strong></label>
+                    <label for="reviewText" class="form-label"><strong>Yorumunuz (isteğe bağlı):</strong></label>
                     <textarea class="form-control" id="reviewText" name="reviewText" rows="5"
-                        placeholder="Kitap hakkındaki düşüncelerinizi paylaşın..." required minlength="10"></textarea>
-                    <small class="text-muted">En az 10 karakter yazmalısınız</small>
+                        placeholder="Kitap hakkındaki düşüncelerinizi paylaşın..." minlength="10"></textarea>
+                    <small class="text-muted">Yazarsanız en az 10 karakter yazmalısınız</small>
                 </div>
-                <button type="submit" class="btn btn-success w-100">
+                <button type="submit" class="btn w-100"
+                    style="background-color: var(--accent); color: white; border: none;">
                     <i class="fas fa-paper-plane"></i> Yorum Gönder
                 </button>
             </form>
@@ -96,8 +119,9 @@
 
     <!-- Yorumlar Bölümü -->
     <div class="card shadow">
-        <div class="card-header bg-info text-white">
-            <h5 class="mb-0"><i class="fas fa-comments"></i> Kullanıcı Yorumları ({{ reviews|length }})</h5>
+        <div class="card-header" style="background-color: var(--primary); color: white;">
+            <h5 class="mb-0"><i class="fas fa-comments"></i> Kullanıcı Yorumları ({{ book.CommentCount if
+                book.CommentCount else 0 }})</h5>
         </div>
         <div class="card-body">
             {% if reviews %}
@@ -106,7 +130,7 @@
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <h6 class="mb-1">
-                            <i class="fas fa-user-circle text-primary"></i>
+                            <i class="fas fa-user-circle" style="color: var(--primary);"></i>
                             <strong>{{ review.UserNickName }}</strong>
                             {% if review.UserName and review.UserSurname %}
                             <small class="text-muted">({{ review.UserName }} {{ review.UserSurname }})</small>
@@ -126,7 +150,7 @@
                         </small>
                     </div>
                     <span class="badge bg-warning text-dark" style="font-size: 1rem;">
-                        — ⭐
+                        {% if review.Score %}{{ review.Score }}⭐{% else %}Puan verilmemiş{% endif %}
                     </span>
                 </div>
                 <p class="mt-3 mb-0" style="white-space: pre-wrap; line-height: 1.7;">{{ review.ReviewText }}</p>
@@ -141,66 +165,6 @@
         </div>
     </div>
 </div>
-</div>
-</div>
-
-<style>
-    /* Türkçe karakter desteği için font */
-    body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    /* Özet metni için özel stil */
-    .card-body p {
-        color: #333;
-    }
-
-    /* Yorum kartları için hover efekti */
-    .review-item {
-        transition: all 0.3s ease;
-        padding: 10px;
-        border-radius: 8px;
-    }
-
-    .review-item:hover {
-        background-color: #f8f9fa;
-        transform: translateX(5px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    /* Card gölgeleri */
-    .shadow {
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    /* Form stilleri */
-    .form-select,
-    .form-control {
-        border-radius: 8px;
-    }
-
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-    }
-
-    /* Buton stilleri */
-    .btn {
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-weight: 500;
-    }
-
-    /* Responsive düzenlemeler */
-    @media (max-width: 768px) {
-
-        .col-md-4,
-        .col-md-8 {
-            margin-bottom: 20px;
-        }
-    }
-</style>
 
 <script>
     // Form gönderildiğinde buton devre dışı bırak
@@ -217,5 +181,91 @@
 
     // Sayfa yüklendiğinde yukarı scroll
     window.scrollTo(0, 0);
+
+    // =============================================
+    // OKUNACAKLARA EKLE BUTONU
+    // =============================================
+    document.addEventListener('DOMContentLoaded', function () {
+        const addBtn = document.querySelector('.add-to-read-btn-detail');
+
+        if (addBtn) {
+            addBtn.addEventListener('click', function () {
+                const bookId = this.dataset.bookId;
+
+                // Disable button during request
+                this.disabled = true;
+                this.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Ekleniyor...';
+
+                fetch(`/add-to-read/${bookId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification(data.message || 'Kitap okunacaklar listesine eklendi!', 'success');
+                            addBtn.classList.add('btn-success');
+                            addBtn.innerHTML = '<i class="fa fa-check"></i> Eklendi';
+                        } else {
+                            showNotification(data.message || 'Bu kitap zaten listenizde.', 'info');
+                            addBtn.disabled = false;
+                            addBtn.innerHTML = '<i class="fa fa-plus"></i> Okunacaklara Ekle';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+                        addBtn.disabled = false;
+                        addBtn.innerHTML = '<i class="fa fa-plus"></i> Okunacaklara Ekle';
+                    });
+            });
+        }
+    });
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+        const existing = document.querySelector('.toast-notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = `toast-notification ${type}`;
+        notification.innerHTML = `
+            <i class="fa fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};
+            color: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.opacity = '1';
+            notification.style.transform = 'translateY(0)';
+        }, 10);
+
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-20px)';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
 </script>
 {% endblock %}

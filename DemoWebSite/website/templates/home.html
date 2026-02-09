@@ -2,6 +2,15 @@
 {% block title %}Ana Sayfa{% endblock %}
 
 {% block content %}
+<div class="left-rail">
+    <a class="left-rail-btn" href="{{ url_for('views.complete_book') }}"
+        aria-label="Yeni bir kitap bitirdim, kitaplığıma ekle">
+        Yeni bir kitap bitirdim, kitaplığıma ekle
+    </a>
+    <a class="left-rail-btn" href="{{ url_for('views.start_reading') }}" aria-label="Yeni bir kitaba başladım">
+        Yeni bir kitaba başladım
+    </a>
+</div>
 
 <!-- HERO -->
 <section class="hero" aria-label="Ana bölüm">
@@ -9,35 +18,43 @@
         <h1>Okumaya değer kitapları keşfet</h1>
         <p>Okuyucuların yorumlarını oku, kendi değerlendirmelerini paylaş. Yeni favorini bul!</p>
 
-        <form action="{{ url_for('views.home') }}" method="get" class="d-flex" style="gap:8px; margin-top:12px;">
+        <form action="{{ url_for('views.search') }}" method="get" class="d-flex" style="gap:8px; margin-top:12px;">
             <input name="q" class="form-control" type="search" placeholder="Kitap veya yazar ara..." aria-label="Ara"
                 style="max-width:420px;">
             <button class="btn" type="submit">Ara</button>
         </form>
-
-        <div class="hero-cta" style="margin-top:12px;">
-            <a href="{{ url_for('views.home') }}" class="btn large">Tüm Kitaplara Git</a>
-            <a href="#" class="btn ghost">Popüler</a>
-        </div>
     </div>
 
     <div class="hero-right">
-        <img src="{{ url_for('static', filename='images/hero-books.jpg') }}" alt="Kitaplar" />
+        <img src="{{ url_for('static', filename='images/BookLogo.jpg') }}" alt="Kitaplar"
+            style="max-width: 260px; border-radius: 12px;" />
     </div>
 </section>
 
-<!-- POPÜLER KİTAPLAR (şimdilik tüm liste) -->
-<section class="section" aria-label="Popüler kitaplar">
-    <h2 class="section-title">Popüler Kitaplar</h2>
+<!-- EN BEĞENİLEN KİTAPLAR -->
+<section id="popularBooksSection" class="section" aria-label="En beğenilen kitaplar">
+    <h2 class="section-title">En Beğenilen Kitaplar</h2>
 
     <div class="cards-grid">
-        {% if books %}
-        {% for book in books %}
+        {% if popular_books %}
+        {% for book in popular_books %}
         <article class="book-card" data-book-id="{{ book.BookID }}">
-            <a href="{{ url_for('views.book_details', book_id=book.BookID) }}"
+            <!-- Add to Read Button (Desktop) -->
+            <button class="add-to-read-btn" data-book-id="{{ book.BookID }}" title="Okunacaklar Listesine Ekle">
+                <i class="fa fa-plus"></i>
+                <span>Okunacaklar</span>
+            </button>
+
+            <a href="{{ url_for('views.book_details', book_id=book.BookID) }}" class="book-card-link"
                 style="text-decoration:none;color:inherit">
-                {% if book.image_path %}
-                <img class="book-cover" src="{{ book.image_path }}" alt="{{ book.BookName }} kapağı">
+                {% set _img = book.BookImagePath %}
+                {% if _img %}
+                {% if _img.startswith('http') or _img.startswith('/static/') %}
+                <img class="book-cover" src="{{ _img }}" alt="{{ book.BookName }} kapağı">
+                {% else %}
+                <img class="book-cover" src="{{ url_for('static', filename='images/books/' ~ _img) }}"
+                    alt="{{ book.BookName }} kapağı">
+                {% endif %}
                 {% else %}
                 <div class="book-cover"
                     style="background:#ddd; display:flex; align-items:center; justify-content:center; height:230px;">
@@ -70,49 +87,156 @@
     </div>
 </section>
 
-<!-- TÜM KİTAPLAR (aynı listeyi küçük kartlarla gösteriyoruz) -->
-<section class="section" aria-label="Tüm kitaplar">
-    <h2 class="section-title">Tüm Kitaplar</h2>
+<script>
 
-    <div class="cards-grid all-books-grid">
-        {% if books %}
-        {% for b in books %}
-        <article class="book-card small" data-book-id="{{ b.BookID }}">
-            <a href="{{ url_for('views.book_details', book_id=b.BookID) }}" style="text-decoration:none;color:inherit">
-                {% if b.BookImagePath %}
-                <img class="book-cover" src="{{ b.BookImagePath }}" alt="{{ b.BookName }} kapağı">
-                {% else %}
-                <div class="book-cover"
-                    style="background:#ddd; display:flex; align-items:center; justify-content:center; height:180px;">
-                    <i class="fas fa-book" style="font-size:40px;color:#999"></i>
-                </div>
-                {% endif %}
+    // =============================================
+    // ADD TO READ LIST FUNCTIONALITY
+    // =============================================
 
-                <div class="book-meta">
-                    <h3 class="book-title" style="font-size:0.95rem; margin-bottom:4px; line-height:1.2;">
-                        {{ b.BookName }}
-                    </h3>
-                    {% if b.BookAuthor %}
-                    <p class="book-author"
-                        style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                        {{ b.BookAuthor }}
-                    </p>
-                    {% endif %}
-                    <div class="book-stats" style="font-size:0.85rem; margin-top:4px;">
-                        {% if b.AverageScore %}
-                        <span class="rating">★ {{ "%.1f"|format(b.AverageScore) }}</span>
-                        {% else %}
-                        <span class="rating">★ —</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </a>
-        </article>
-        {% endfor %}
-        {% else %}
-        <p>Henüz kitap eklenmemiş.</p>
-        {% endif %}
-    </div>
-</section>
+    // Desktop: Add to Read button click
+    document.addEventListener('DOMContentLoaded', function () {
+        // Handle desktop button clicks
+        document.querySelectorAll('.add-to-read-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const bookId = this.dataset.bookId;
+                addToReadList(bookId, this);
+            });
+        });
+
+        // Mobile: Touch/click on book card (except on link)
+        document.querySelectorAll('.book-card').forEach(card => {
+            let touchTimer;
+
+            card.addEventListener('touchstart', function (e) {
+                // Don't trigger if clicking the button or link
+                if (e.target.closest('.add-to-read-btn') || e.target.closest('.book-card-link')) {
+                    return;
+                }
+
+                touchTimer = setTimeout(() => {
+                    showMobilePanel(this.dataset.bookId, this);
+                }, 300);
+            });
+
+            card.addEventListener('touchend', function () {
+                clearTimeout(touchTimer);
+            });
+
+            card.addEventListener('touchmove', function () {
+                clearTimeout(touchTimer);
+            });
+        });
+    });
+
+    // AJAX call to add book to read list
+    function addToReadList(bookId, buttonElement) {
+        // Disable button during request
+        if (buttonElement) {
+            buttonElement.disabled = true;
+            buttonElement.classList.add('loading');
+        }
+
+        fetch(`/add-to-read/${bookId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message || 'Kitap okunacaklar listesine eklendi!', 'success');
+                    if (buttonElement) {
+                        buttonElement.classList.add('added');
+                        buttonElement.innerHTML = '<i class="fa fa-check"></i><span>Eklendi</span>';
+                    }
+                } else {
+                    showNotification(data.message || 'Bu kitap zaten listenizde.', 'info');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Bir hata oluştu. Lütfen tekrar deneyin.', 'error');
+            })
+            .finally(() => {
+                if (buttonElement) {
+                    buttonElement.disabled = false;
+                    buttonElement.classList.remove('loading');
+                }
+                closeMobilePanel();
+            });
+    }
+
+    // Show mobile bottom panel
+    function showMobilePanel(bookId, cardElement) {
+        // Check if we're on mobile
+        if (window.innerWidth > 768) return;
+
+        // Remove any existing panel
+        closeMobilePanel();
+
+        // Create panel
+        const panel = document.createElement('div');
+        panel.className = 'mobile-action-panel';
+        panel.innerHTML = `
+            <div class="mobile-panel-content">
+                <button class="mobile-panel-btn" onclick="addToReadList(${bookId}, this)">
+                    <i class="fa fa-plus"></i>
+                    Okunacaklar Listesine Ekle
+                </button>
+                <button class="mobile-panel-close" onclick="closeMobilePanel()">
+                    İptal
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(panel);
+
+        // Trigger animation
+        setTimeout(() => panel.classList.add('show'), 10);
+
+        // Close on backdrop click
+        panel.addEventListener('click', function (e) {
+            if (e.target === panel) {
+                closeMobilePanel();
+            }
+        });
+    }
+
+    // Close mobile panel
+    function closeMobilePanel() {
+        const panel = document.querySelector('.mobile-action-panel');
+        if (panel) {
+            panel.classList.remove('show');
+            setTimeout(() => panel.remove(), 300);
+        }
+    }
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+        // Remove any existing notification
+        const existing = document.querySelector('.toast-notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = `toast-notification ${type}`;
+        notification.innerHTML = `
+            <i class="fa fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => notification.classList.add('show'), 10);
+
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
 
 {% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Hesabım{% endblock %}
+
+{% block content %}
+<section class="section account-section" aria-label="Hesap bilgileri">
+    <h2 class="section-title">Hesabım</h2>
+
+    <!-- Profile Photo & Basic Info -->
+    <div class="account-header">
+        <div class="profile-photo">
+            <i class="fa fa-user-circle"></i>
+        </div>
+        <div class="account-info">
+            <h3 class="account-name">{{ user.first_name if user.first_name else 'Kullanıcı' }}</h3>
+            <p class="account-email">{{ user.email if user.email else '—' }}</p>
+        </div>
+    </div>
+
+    <!-- Account Actions -->
+    <div class="account-actions">
+
+        <!-- Change Password Section -->
+        <div class="action-card">
+            <div class="card-header" style="background-color: var(--primary); color: white;">
+                <h4><i class="fa fa-key"></i> Şifre Değiştir</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('views.change_password') }}">
+                    <div class="form-group">
+                        <label for="oldPassword">Eski Şifre:</label>
+                        <input type="password" class="form-control" id="oldPassword" name="oldPassword" required
+                            minlength="7" placeholder="Mevcut şifrenizi girin">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Yeni Şifre:</label>
+                        <input type="password" class="form-control" id="newPassword" name="newPassword" required
+                            minlength="7" placeholder="En az 7 karakter">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Yeni Şifre (Tekrar):</label>
+                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required
+                            minlength="7" placeholder="Yeni şifreyi tekrar girin">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-check"></i> Şifreyi Değiştir
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Reset Password Section -->
+        <div class="action-card">
+            <div class="card-header" style="background-color: var(--accent); color: white;">
+                <h4><i class="fa fa-refresh"></i> Şifre Sıfırla</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Şifrenizi unuttuysanız veya sıfırlamak istiyorsanız aşağıdaki formu kullanın.</p>
+                <form method="POST" action="{{ url_for('views.reset_password') }}">
+                    <div class="form-group">
+                        <label for="resetPassword">Yeni Şifre:</label>
+                        <input type="password" class="form-control" id="resetPassword" name="resetPassword" required
+                            minlength="7" placeholder="En az 7 karakter">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmResetPassword">Yeni Şifre (Tekrar):</label>
+                        <input type="password" class="form-control" id="confirmResetPassword"
+                            name="confirmResetPassword" required minlength="7" placeholder="Yeni şifreyi tekrar girin">
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fa fa-refresh"></i> Şifreyi Sıfırla
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<style>
+    .account-section {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .account-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        background: var(--card);
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .profile-photo {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        color: white;
+    }
+
+    .account-info {
+        flex: 1;
+    }
+
+    .account-name {
+        margin: 0 0 5px;
+        font-size: 1.5rem;
+        color: var(--text);
+    }
+
+    .account-email {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+    }
+
+    .account-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .action-card {
+        background: var(--card);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-card .card-header {
+        padding: 15px;
+    }
+
+    .action-card .card-header h4 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .action-card .card-body {
+        padding: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        opacity: 0.9;
+    }
+
+    .btn-warning {
+        background-color: var(--accent);
+        color: white;
+    }
+
+    .btn-warning:hover {
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}

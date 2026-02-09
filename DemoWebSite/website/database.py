@@ -17,9 +17,9 @@ def open_connection():
         "TrustServerCertificate=yes;"
     )
     conn = pyodbc.connect(conn_string)
-    
-    # ✅ Türkçe karakterler için encoding ayarı (errors parametresi olmadan)
-    conn.setdecoding(pyodbc.SQL_CHAR, encoding='cp1254')      # CHAR/VARCHAR
-    conn.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-16le')   # NCHAR/NVARCHAR
-    conn.setencoding(encoding='utf-8')
+    # UTF-8 encoding
+    try:
+        conn.setencoding(encoding='utf-8')
+    except:
+        pass
     return conn

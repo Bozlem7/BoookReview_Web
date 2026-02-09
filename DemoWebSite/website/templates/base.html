@@ -21,26 +21,24 @@
     <!-- EKLE: Google Font ve proje CSS'i -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <title>{% block title %}Home{% endblock %}</title>
+    <title>{% block title %}Anasayfa{% endblock %}</title>
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbar">
-            <div class="navbar-nav">
-                {% if current_user.is_authenticated %}
-                <a class="nav-item nav-link active" href="/">Home</a>
-                <a class="nav-item nav-link" href="/logout">Logout</a>
-                {% else %}
-                <a class="nav-item nav-link" href="/login">Login</a>
-                <a class="nav-item nav-link" href="/sign-up">Sign Up</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
+    <!-- Animated Vertical Lines Background -->
+    <svg class="animated-bg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+        <line class="vline" x1="100" y1="0" x2="100" y2="800" stroke="#8d6548" stroke-width="1.5" />
+        <line class="vline" x1="200" y1="0" x2="200" y2="800" stroke="#9d7557" stroke-width="1" />
+        <line class="vline" x1="300" y1="0" x2="300" y2="800" stroke="#8d6548" stroke-width="1.5" />
+        <line class="vline" x1="400" y1="0" x2="400" y2="800" stroke="#a0795a" stroke-width="1.2" />
+        <line class="vline" x1="500" y1="0" x2="500" y2="800" stroke="#8d6548" stroke-width="1.5" />
+        <line class="vline" x1="600" y1="0" x2="600" y2="800" stroke="#9d7557" stroke-width="1" />
+        <line class="vline" x1="700" y1="0" x2="700" y2="800" stroke="#8d6548" stroke-width="1.5" />
+        <line class="vline" x1="800" y1="0" x2="800" y2="800" stroke="#a0795a" stroke-width="1.2" />
+        <line class="vline" x1="900" y1="0" x2="900" y2="800" stroke="#8d6548" stroke-width="1.5" />
+        <line class="vline" x1="1000" y1="0" x2="1000" y2="800" stroke="#9d7557" stroke-width="1" />
+        <line class="vline" x1="1100" y1="0" x2="1100" y2="800" stroke="#8d6548" stroke-width="1.5" />
+    </svg>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -69,6 +67,44 @@
         {% block content %}
         {% endblock %}
     </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-container">
+            {% if current_user.is_authenticated %}
+            <a href="/"
+                class="bottom-nav-btn {% if request.endpoint == 'views.home' %}active{% else %}inactive{% endif %}">
+                En Beğenilen Kitaplar
+            </a>
+            <a href="{{ url_for('views.all_books') }}"
+                class="bottom-nav-btn {% if request.endpoint == 'views.all_books' %}active{% else %}inactive{% endif %}">
+                Tüm Kitaplar
+            </a>
+            <a href="{{ url_for('views.my_books') }}"
+                class="bottom-nav-btn {% if request.endpoint == 'views.my_books' %}active{% else %}inactive{% endif %}">
+                Kitaplığım
+            </a>
+            <a href="{{ url_for('views.account') }}"
+                class="bottom-nav-btn {% if request.endpoint == 'views.account' %}active{% else %}inactive{% endif %}">
+                Hesabım
+            </a>
+            <a href="/logout"
+                class="bottom-nav-btn {% if request.endpoint == 'auth.logout' %}active{% else %}inactive{% endif %}">
+                Çıkış Yap
+            </a>
+            {% else %}
+            <a href="/login"
+                class="bottom-nav-btn {% if request.endpoint == 'auth.login' %}active{% else %}inactive{% endif %}">
+                Login
+            </a>
+            <a href="/sign-up"
+                class="bottom-nav-btn {% if request.endpoint == 'auth.sign_up' %}active{% else %}inactive{% endif %}">
+                Sign Up
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
     <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
         crossorigin="anonymous"></script>

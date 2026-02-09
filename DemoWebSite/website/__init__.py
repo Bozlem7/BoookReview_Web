@@ -18,7 +18,20 @@ def create_app():
     #flaksın güvenlik anahtarıdır 
     #oturum açma işlemleri ve onları şifrelemek için kullanılır
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
-    db.init_app(app)   
+    
+    # ✅ Türkçe karakter desteği için Flask encoding ayarı
+    app.config['JSON_AS_ASCII'] = False
+    
+    db.init_app(app)
+    
+    # Response charset header'ı ekle
+    @app.after_request
+    def set_charset(response):
+        if 'Content-Type' in response.headers:
+            response.headers['Content-Type'] = response.headers['Content-Type'].replace('charset=ISO-8859-1', 'charset=UTF-8')
+            if 'charset' not in response.headers['Content-Type']:
+                response.headers['Content-Type'] += '; charset=UTF-8'
+        return response   
 
 
 
@@ -31,6 +44,9 @@ def create_app():
 
     from  .models import User, Note
     create_database(app)
+    
+    # BookReadCount senkronizasyonu - App başladığında bir kere çalışır
+    _sync_book_read_count()
 
     login_manager = LoginManager()
     login_manager.login_view = 'auth.login'
@@ -85,3 +101,42 @@ def create_database(app):
     if not path.exists('website/' + DB_NAME):
         with app.app_context(): db.create_all()
         print('Veritabanı oluşturuldu!')
+
+def _sync_book_read_count():
+    """App başladığında BookReadCount senkronizasyonu yap."""
+    try:
+        conn = open_connection()
+        cursor = conn.cursor()
+        
+        # 1. Tüm kullanıcılar için okunan kitap sayısını hesapla ve güncelle
+        cursor.execute("""
+            UPDATE dbo.Users
+            SET BookReadCount = (
+                SELECT COUNT(DISTINCT BookID)
+                FROM dbo.UsersBook
+                WHERE UsersID = dbo.Users.UsersID 
+                  AND ReadStatus IN ('okundu', 'Okundu', 'okudu', 'Okudu')
+            )
+            WHERE UsersID IN (SELECT DISTINCT UsersID FROM dbo.UsersBook)
+        """)
+        
+        # 2. NULL veya negatif değerleri 0 yap
+        cursor.execute("""
+            UPDATE dbo.Users
+            SET BookReadCount = 0
+            WHERE BookReadCount IS NULL OR BookReadCount < 0
+        """)
+        
+        conn.commit()
+        print("[INFO] BookReadCount senkronizasyonu tamamlandı.")
+        
+    except Exception as e:
+        print(f"[WARNING] BookReadCount senkronizasyonu hatası: {e}")
+    finally:
+        try:
+            if cursor:
+                cursor.close()
+            if conn:
+                conn.close()
+        except:
+            pass

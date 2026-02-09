@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Yeni Kitaba Başladım{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h2 class="section-title">Yeni Bir Kitaba Başladım</h2>
+
+    <div class="complete-book-container">
+        {% if reading_books %}
+        <div class="current-reading-section" style="margin-bottom:18px;">
+            <h3>Şu anda okuduklarım</h3>
+            <div class="current-reading-list" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+                {% for rb in reading_books %}
+                <a href="{{ url_for('views.book_details', book_id=rb.BookID) }}"
+                    style="text-decoration:none;color:inherit;">
+                    <div class="current-reading-item" style="width:140px; text-align:center; cursor:pointer;">
+                        {% if rb.BookCoverImage %}
+                        <img src="{{ rb.BookCoverImage }}" alt="{{ rb.BookTitle }}"
+                            style="width:100px;height:140px;object-fit:contain;border-radius:6px;border:1px solid #ddd;" />
+                        {% else %}
+                        <div
+                            style="width:100px;height:140px;border-radius:6px;background:#f3f3f3;display:grid;place-items:center;border:1px dashed #ddd;">
+                            📘</div>
+                        {% endif %}
+                        <div style="margin-top:6px;font-weight:600">{{ rb.BookTitle }}</div>
+                        {% if rb.BookAuthor %}
+                        <div style="color:#666;font-size:13px">{{ rb.BookAuthor }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        <form method="post" id="startReadingForm">
+            <div class="form-group">
+                <label for="book_search">Kitap</label>
+                <input id="book_search" class="form-control" type="search" placeholder="Bir tanesini seçiniz"
+                    aria-label="Kitap ara">
+
+                <div class="book-list-container" id="book_list_container" style="margin-top:10px; display:none;">
+                    <ul id="book_list" class="book-list">
+                        {% for b in books %}
+                        <li class="book-item" data-book-id="{{ b.BookID }}" data-title="{{ (b.BookName or '')|e }}">
+                            <div class="book-item-title">{{ b.BookName }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <input type="hidden" name="book_id" id="book_id" value="">
+            </div>
+
+            <div style="margin-top:18px; display:flex; gap:12px;">
+                <button type="submit" class="btn">Kaydet</button>
+                <a href="{{ url_for('views.home') }}" class="btn btn-outline">İptal</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    // Simple selection UI reused from complete_book (no rating/comment)
+    (function () {
+        var search = document.getElementById('book_search');
+        var list = document.getElementById('book_list');
+        var hidden = document.getElementById('book_id');
+        if (!search || !list) return;
+
+        var items = Array.prototype.slice.call(list.querySelectorAll('.book-item'));
+        var listContainer = document.getElementById('book_list_container');
+
+        function filterList(q) {
+            q = (q || '').trim().toLowerCase();
+            if (!q) {
+                listContainer.style.display = 'none';
+                items.forEach(function (it) { it.classList.remove('selected'); it.style.display = ''; });
+                hidden.value = '';
+                return;
+            }
+            listContainer.style.display = '';
+            items.forEach(function (it) {
+                var title = (it.getAttribute('data-title') || '').toLowerCase();
+                var visible = title.indexOf(q) !== -1;
+                it.style.display = visible ? '' : 'none';
+            });
+        }
+
+        list.addEventListener('click', function (e) {
+            var li = e.target.closest('.book-item');
+            if (!li) return;
+            items.forEach(function (it) { it.classList.remove('selected'); });
+            li.classList.add('selected');
+            var bid = li.getAttribute('data-book-id');
+            var title = li.getAttribute('data-title');
+            hidden.value = bid;
+            search.value = title || '';
+            try { li.scrollIntoView({ block: 'nearest' }); } catch (e) { }
+        });
+
+        search.addEventListener('input', function () { filterList(this.value); });
+
+        (function sortInitial() {
+            var sorted = items.slice().sort(function (a, b) {
+                var ta = (a.getAttribute('data-title') || '').toLowerCase();
+                var tb = (b.getAttribute('data-title') || '').toLowerCase();
+                return ta.localeCompare(tb);
+            });
+            sorted.forEach(function (li) { list.appendChild(li); });
+            items = Array.prototype.slice.call(list.querySelectorAll('.book-item'));
+        })();
+
+        items.forEach(function (it) { it.setAttribute('tabindex', '0'); });
+        list.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                var li = e.target.closest('.book-item');
+                if (li) li.click();
+            }
+        });
+    })();
+
+    document.getElementById('startReadingForm').addEventListener('submit', function (e) {
+        var bookId = document.getElementById('book_id').value;
+        if (!bookId) {
+            e.preventDefault();
+            alert('Lütfen bir kitap seçin.');
+            return false;
+        }
+    });
+</script>
+
+{% endblock %}
