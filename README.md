@@ -35,3 +35,8 @@ DemoWebSite/
 │   ├── templates/
 │   └── static/
 └── test_*.py
+## Yeni Modül: zabita_denetim_sistemi
+
+Bu repository içinde ayrıca `/home/runner/work/BoookReview_Web/BoookReview_Web/zabita_denetim_sistemi` altında,
+PostgreSQL + PostGIS tabanlı **Zabıta Denetim & Coğrafi İşletme Takip Sistemi** başlangıç iskeleti eklendi.
+Detaylar için ilgili klasördeki `README.md` dosyasına bakabilirsiniz.
